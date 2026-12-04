@@ -19,9 +19,9 @@ export const reflection = {
     { id: "belum", icon: "🤔", text: "Belum membantu" },
   ],
   promisePlaceholders: [
-    "Contoh: Aku akan memilah sampah di rumah setiap hari.",
-    "Contoh: Aku akan mengajak adik membuang sampah pada tempatnya.",
-    "Contoh: Aku akan membaca judul dan gambar dulu sebelum membaca.",
+    "Contoh: Memilah sampah di rumah.",
+    "Contoh: Mengajak adik membuang sampah.",
+    "Contoh: Melihat judul sebelum membaca.",
   ],
   maxPromiseLength: 120,
 };

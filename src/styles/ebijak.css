@@ -209,3 +209,74 @@ body { margin: 0; }
 .reflection-habits { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2px 12px; }
 .reflection-habits label { line-height: 1.25; }
 @media (max-width: 560px) { .reflection-habits { grid-template-columns: minmax(0, 1fr); } }
+
+/* ===== Perbaikan kenyamanan (UX) untuk siswa SD ===== */
+
+/* Huruf ikut membesar di layar lebar (16px di laptop 1366×768, sampai 19px di monitor 1920×1080),
+   supaya teks, tombol, dan papan tidak tampak kecil di tengah layar besar. */
+html { font-size: clamp(16px, calc(0.5vw + 0.55vh + 5px), 19px); }
+
+/* Teks terkecil tetap mudah dibaca anak. */
+.chapter-heading p, .chapter-student span, .adventure .mission-location, .quiz-meta,
+.info-facts dt, .info-chip, .mission-panel .mission-eyebrow { font-size: max(.8rem, 12.5px) !important; }
+.chapter-one .caption { font-size: max(.82rem, 13px); }
+
+/* Nama panjang tidak terpotong: boleh turun ke baris kedua. */
+.chapter-student { max-width: 190px; }
+.chapter-student strong { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; line-height: 1.15; overflow-wrap: anywhere; }
+
+/* Pilihan bulat dan kotak centang cukup besar untuk diklik anak. */
+:is(.chapter-one, .mission-scene) :is(input[type="radio"], input[type="checkbox"]) {
+    width: 20px; height: 20px; flex: 0 0 20px; margin: 0; accent-color: #2f7a3c; cursor: pointer;
+}
+:is(.chapter-one, .mission-scene) label:has(> input[type="radio"], > input[type="checkbox"]) { cursor: pointer; }
+
+/* Tombol kecil di dalam buku tetap mudah ditekan. */
+.storybook-chapter .reading-controls .chapter-button { min-height: 34px !important; }
+
+/* Fokus keyboard selalu terlihat jelas. */
+:is(.chapter-one, .adventure, .mission-scene, .game-dialog) :is(a, button, input, textarea, summary, [tabindex]):focus-visible {
+    outline: 3px solid #e9a52c; outline-offset: 2px;
+}
+
+/* Bab 1 tahap 7: tanda centang tidak lagi menimpa nama benda. */
+.storybook-garden .storybook-activity .match-pictures .chapter-tile { padding-inline: 6px 34px; }
+.storybook-garden .match-pictures .match-picture-label { font-size: clamp(1.15rem, 1.9vw, 1.75rem); overflow-wrap: anywhere; }
+.storybook-garden .match-pictures .chapter-tile:nth-child(even) .match-picture-label { padding-right: 2px; }
+
+/* Bab 2 tahap 6: bacaan panjang yang perlu digulir diberi tanda supaya anak tahu masih ada lanjutan. */
+.library-highlight-passage { position: relative; scrollbar-width: auto; scrollbar-color: #7a9db3 #efe3c6; }
+.library-scroll-hint { margin: 4px 0 0; color: #284b61; font-size: .82rem; font-weight: 800; text-align: center; }
+
+/* Halaman info, kuis, dan jurnal: bila tidak muat, halaman digulir biasa, bukan kotak di dalam kotak. */
+.info-panel, .reflection-panel { max-height: none; overflow: visible; }
+.info-body { overflow: visible; }
+.mission-scene { align-items: start; }
+.mission-scene > .mission-panel { margin-block: auto; }
+.mission-backdrop { position: fixed; }
+.mission-scene::before { position: fixed; }
+
+/* Bab 3 ringkasan: daftar kasus ringkas supaya tidak terpotong. */
+.action-summary { grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 6px; }
+.action-summary li { padding: 6px 8px; border-radius: 10px; background: #fff8e5d9; text-align: center; }
+
+/* Bab 3 halaman akhir: lencana di halaman kiri, keterangan di halaman kanan (sama dengan Bab 1). */
+@media (min-width: 921px) {
+    .chapter-three .storybook-finish .finish-results {
+        width: 100%;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: clamp(25px, 4.4vw, 68px);
+        align-items: center;
+    }
+    .chapter-three .storybook-finish .finish-badge { width: min(26dvh, 230px); }
+    .chapter-three .storybook-finish .action-summary { grid-template-columns: minmax(0, 1fr); width: 100%; }
+}
+.library-detective .library-scroll-hint { grid-column: -2 / -1; }
+/* Kata glosarium tidak memberi jarak aneh sebelum tanda baca. */
+.storybook-chapter .storybook-reading .glossary-word { padding-inline: .12em .04em; }
+.quiz-map-link { white-space: nowrap; flex: none; }
+@media (max-width: 560px) {
+    .reflection-banner { flex-direction: column; text-align: center; }
+    .reflection-banner h1 { font-size: clamp(1.7rem, 8vw, 2.2rem); }
+    .quiz-head h1 { font-size: clamp(1.8rem, 9vw, 2.3rem); }
+}

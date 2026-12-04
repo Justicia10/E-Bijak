@@ -34,8 +34,15 @@ export function InfoPage() {
     <main className="mission-scene info-scene" style={{ "--info-art": cssUrl("assets/adventure/environment/peta-sekolah.webp") } as CSSProperties} aria-labelledby="info-title">
       <img className="mission-backdrop" src={asset("assets/adventure/environment/peta-sekolah.webp")} alt="" />
       <section className="mission-panel info-panel">
-        <p className="mission-eyebrow">E-BIJAK · Informasi</p>
-        <h1 id="info-title">Petunjuk &amp; Informasi</h1>
+        <header className="quiz-head">
+          <div>
+            <p className="mission-eyebrow">E-BIJAK · Informasi</p>
+            <h1 id="info-title">Petunjuk &amp; Informasi</h1>
+          </div>
+          <Link className="guide-button quiz-map-link" to="/petualangan" onClick={back}>
+            ‹ Peta
+          </Link>
+        </header>
         <div className="info-tabs" role="tablist" aria-label="Bagian informasi">
           {tabs.map((tab) => (
             <Link

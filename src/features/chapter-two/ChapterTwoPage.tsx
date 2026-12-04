@@ -354,6 +354,7 @@ export function ChapterTwoPage() {
                   <div className="library-passage library-highlight-passage" tabIndex={0} aria-label="Bacaan untuk ditandai">
                     <Paragraphs segments={segmentsRead} interactive marks={marks} feedback={sentenceFeedback} onSentence={(id) => applyMarker(id)} />
                   </div>
+                  <p className="library-scroll-hint" aria-hidden="true">Gulir ke bawah untuk membaca semua kalimat ↓</p>
                 </div>
               </div>
             );

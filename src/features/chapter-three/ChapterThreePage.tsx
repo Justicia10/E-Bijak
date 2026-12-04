@@ -263,8 +263,7 @@ export function ChapterThreePage() {
                 <ul className="action-summary">
                   {chapterThree.scenarios.map((item) => (
                     <li key={item.id}>
-                      <strong>{caseDone(state.cases[item.id]) ? "✓" : "…"} {item.title}</strong>
-                      {state.cases[item.id]?.reason ? <span> — {state.cases[item.id].reason}</span> : null}
+                      <strong>{caseDone(state.cases[item.id]) ? "✓ " : "Belum: "}{item.title}</strong>
                     </li>
                   ))}
                 </ul>

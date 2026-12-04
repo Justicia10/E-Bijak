@@ -102,7 +102,7 @@ export function LandingPage() {
           <img
             className="garden"
             src={asset("assets/environment/taman-sekolah.webp")}
-            fetchPriority="high"
+            {...{ fetchpriority: "high" }}
             alt="Dua siswa dan maskot tunas membawa buku di taman sekolah, dekat tempat sampah terpilah."
           />
           <div className="atmosphere" aria-hidden="true">
