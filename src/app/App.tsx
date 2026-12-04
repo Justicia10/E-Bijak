@@ -8,7 +8,9 @@ import { LandingPage } from "../features/landing/LandingPage";
 import { MapPage } from "../features/map/MapPage";
 import { QuizPage } from "../features/quiz/QuizPage";
 import { ReflectionPage } from "../features/reflection/ReflectionPage";
+import { startMusic, stopMusic, unlockMusic } from "../lib/music";
 import { stopVoice } from "../lib/speech";
+import { usePreferences } from "../hooks/usePreferences";
 import { useSession } from "../state/SessionContext";
 
 /** Halaman petualangan memerlukan nama dan kelas. Tanpa itu, siswa diarahkan ke halaman awal. */
@@ -20,6 +22,27 @@ function RequireStudent({ children }: { children: ReactNode }) {
 export function App() {
   const location = useLocation();
   const { storageAvailable } = useSession();
+
+  const preferences = usePreferences();
+
+  // Musik latar berjalan di semua halaman. Browser baru mengizinkan suara setelah klik atau tombol pertama.
+  useEffect(() => {
+    const unlock = () => unlockMusic();
+    const visibility = () => (document.hidden ? stopMusic() : startMusic());
+    document.addEventListener("pointerdown", unlock);
+    document.addEventListener("keydown", unlock);
+    document.addEventListener("visibilitychange", visibility);
+    return () => {
+      document.removeEventListener("pointerdown", unlock);
+      document.removeEventListener("keydown", unlock);
+      document.removeEventListener("visibilitychange", visibility);
+      stopMusic();
+    };
+  }, []);
+  useEffect(() => {
+    if (preferences.music) unlockMusic();
+    else stopMusic();
+  }, [preferences.music]);
 
   useEffect(() => {
     stopVoice();

@@ -33,7 +33,7 @@ export function newStudent(nama: string, kelas: string, now = new Date().toISOSt
       completed: false,
     },
     chapterThree: { scene: 1, unlockedScene: 1, cases: {}, completed: false },
-    quiz: { answers: {}, score: null, bestScore: null, attempts: 0 },
+    quiz: { answers: {}, score: null, bestScore: null, attempts: 0, locked: [] },
     reflection: { habits: [], drta: null, drtaNote: "", promises: ["", "", ""], savedAt: null },
   };
 }

@@ -31,6 +31,23 @@ export function topicsToReview(answers: Record<string, string>): string[] {
   return [...new Set(quiz.questions.filter((question) => answers[question.id] !== question.answer).map((question) => question.review))];
 }
 
+/** Nomor urut (mulai 0) soal yang jawabannya keliru. */
+export function wrongIndexes(answers: Record<string, string>, questions: QuizQuestion[] = quiz.questions): number[] {
+  return questions.flatMap((question, index) => (answers[question.id] === question.answer ? [] : [index]));
+}
+
+/** Ulangi hanya soal yang keliru: jawaban yang sudah benar disimpan dan dikunci. */
+export function retryWrong(state: QuizState): QuizState {
+  const correct = quiz.questions.filter((question) => state.answers[question.id] === question.answer);
+  return {
+    ...state,
+    answers: Object.fromEntries(correct.map((question) => [question.id, question.answer])),
+    locked: correct.map((question) => question.id),
+    score: null,
+  };
+}
+
+/** Mulai kuis dari awal. */
 export function resetQuiz(state: QuizState): QuizState {
-  return { ...state, answers: {}, score: null };
+  return { ...state, answers: {}, score: null, locked: [] };
 }

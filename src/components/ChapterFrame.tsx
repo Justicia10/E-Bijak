@@ -8,7 +8,7 @@ import { leaveScene, motionEnabled, playTone } from "../lib/scene";
 import { stopVoice } from "../lib/speech";
 import { useSession } from "../state/SessionContext";
 import { GameDialog } from "./GameDialog";
-import { EffectsButton, SettingList, SettingsIcon } from "./Settings";
+import { EffectsButton, MusicButton, SettingList, SettingsIcon } from "./Settings";
 
 export interface SceneContext {
   /** Tahap ini sedang tampil. */
@@ -203,6 +203,7 @@ export function ChapterFrame(props: ChapterFrameProps) {
             <strong>{student?.nama}</strong>
             <span>Kelas {student?.kelas}</span>
           </div>
+          <MusicButton simple={simpleIcons} />
           <EffectsButton simple={simpleIcons} />
           <button type="button" className="icon-button" aria-label="Pengaturan dan jeda" title="Pengaturan" onClick={() => setSettingsOpen(true)}>
             {simpleIcons ? <span aria-hidden="true">⚙</span> : <SettingsIcon />}

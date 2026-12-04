@@ -1,4 +1,5 @@
 import { asset } from "./asset";
+import { duckMusic } from "./music";
 import { preferences } from "./scene";
 
 // Suara pemandu dan pelafalan. Dipindahkan dari resources/js/chapter/audio.js versi Laravel.
@@ -31,6 +32,7 @@ export function onStop(listener: () => void): () => void {
 }
 
 export function stopVoice(): void {
+  duckMusic(false);
   foreground?.pause();
   foreground = undefined;
   if (spoken) {
@@ -59,17 +61,20 @@ export function speak(phrase: string, options: SpeakOptions = {}): boolean {
   utterance.rate = options.rate ?? 1;
   utterance.addEventListener("end", () => {
     if (spoken !== utterance) return;
+    duckMusic(false);
     spoken = undefined;
     options.onEnd?.();
   });
   utterance.addEventListener("error", () => {
     if (spoken !== utterance) return;
+    duckMusic(false);
     spoken = undefined;
     options.onError?.();
   });
   if (options.onBoundary) utterance.addEventListener("boundary", (event) => options.onBoundary?.(event.charIndex));
   spoken = utterance;
   if (engine.paused) engine.resume();
+  duckMusic(true);
   engine.speak(utterance);
   return true;
 }
@@ -92,6 +97,8 @@ export function pronounce({ audio, phrase, status, rate = 1 }: { audio?: string;
   if (audio) {
     const player = new Audio(asset(audio));
     foreground = player;
+    duckMusic(true);
+    player.addEventListener("ended", () => duckMusic(false), { once: true });
     player.play().catch(() => {
       if (foreground !== player) return;
       if (!speak(phrase, { rate })) status?.("Rekaman belum bisa diputar.");

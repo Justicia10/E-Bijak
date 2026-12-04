@@ -3,7 +3,7 @@ import { playTone, prefersReducedMotion, savePreference, type Preferences } from
 import { stopVoice } from "../lib/speech";
 
 const labels: Record<keyof Preferences, string> = {
-  music: "Musik dan suasana",
+  music: "Musik latar",
   effects: "Efek suara",
   voice: "Suara pemandu dan pelafalan",
   animation: "Animasi",
@@ -37,6 +37,37 @@ export function SettingList({ items = ["music", "effects", "voice", "animation"]
         );
       })}
     </div>
+  );
+}
+
+/** Tombol musik latar di bilah atas, supaya mudah dinyalakan atau dimatikan. */
+export function MusicButton({ simple = false }: { simple?: boolean }) {
+  const preferences = usePreferences();
+  return (
+    <button
+      type="button"
+      className="icon-button music-button"
+      aria-label="Musik latar"
+      aria-pressed={preferences.music}
+      title={preferences.music ? "Musik latar menyala" : "Musik latar mati"}
+      onClick={() => {
+        savePreference("music", !preferences.music);
+        playTone();
+      }}
+    >
+      {simple ? <span aria-hidden="true">♫</span> : <MusicIcon />}
+    </button>
+  );
+}
+
+export function MusicIcon() {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M9 18V6l11-2v12" />
+      <circle cx="6.5" cy="18" r="2.5" />
+      <circle cx="17.5" cy="16" r="2.5" />
+      <path className="muted" d="m3 3 18 18" />
+    </svg>
   );
 }
 

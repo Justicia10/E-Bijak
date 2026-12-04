@@ -9,7 +9,7 @@ export interface Preferences {
 }
 
 const key = "ebijak-pengaturan";
-const defaults: Preferences = { effects: false, music: false, animation: true, voice: true };
+const defaults: Preferences = { effects: false, music: true, animation: true, voice: true };
 const listeners = new Set<() => void>();
 
 function loadPreferences(): Preferences {

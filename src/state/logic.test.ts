@@ -5,7 +5,7 @@ import { quiz } from "../data/quiz";
 import { matchPicture, navigateChapterOne, predict } from "./chapterOneLogic";
 import { activitiesComplete, finishReading, highlight, matchPair, navigateChapterTwo, saveCheckpoint } from "./chapterTwoLogic";
 import { caseDone, chooseAction, navigateChapterThree, saveReason } from "./chapterThreeLogic";
-import { passed, resetQuiz, scoreAnswers, submitQuiz, unanswered } from "./quizLogic";
+import { passed, resetQuiz, retryWrong, scoreAnswers, submitQuiz, unanswered, wrongIndexes } from "./quizLogic";
 import { newStudent } from "./storage";
 
 const fresh = () => newStudent("Uji", "5A");
@@ -92,7 +92,23 @@ describe("Bab 4 kuis", () => {
     expect(quiz.questions).toHaveLength(10);
     for (const question of quiz.questions) {
       expect(question.options.map((option) => option.id)).toContain(question.answer);
+      expect(question.hint.length).toBeGreaterThan(10);
     }
+  });
+
+  it("memperbaiki soal keliru tanpa menghapus jawaban yang benar", () => {
+    const wrong = { ...allCorrect, q2: "a", q5: "a" };
+    expect(wrongIndexes(wrong)).toEqual([1, 4]);
+    const submitted = submitQuiz({ answers: wrong, score: null, bestScore: null, attempts: 0, locked: [] });
+    const fixing = retryWrong(submitted);
+    expect(fixing.score).toBeNull();
+    expect(fixing.locked).toHaveLength(8);
+    expect(fixing.locked).not.toContain("q2");
+    expect(fixing.answers.q1).toBe(allCorrect.q1);
+    expect(fixing.answers.q2).toBeUndefined();
+    const fixed = submitQuiz({ ...fixing, answers: { ...fixing.answers, q2: allCorrect.q2, q5: allCorrect.q5 } });
+    expect(fixed.score).toBe(100);
+    expect(resetQuiz(fixed).locked).toEqual([]);
   });
 
   it("menghitung skor otomatis dan batas lulus 75", () => {
@@ -106,7 +122,7 @@ describe("Bab 4 kuis", () => {
 
   it("mendeteksi soal yang belum dijawab dan menyimpan skor terbaik", () => {
     expect(unanswered({ q1: "a" })).toHaveLength(9);
-    const state = submitQuiz({ answers: allCorrect, score: null, bestScore: null, attempts: 0 });
+    const state = submitQuiz({ answers: allCorrect, score: null, bestScore: null, attempts: 0, locked: [] });
     expect(state).toMatchObject({ score: 100, bestScore: 100, attempts: 1 });
     const retried = submitQuiz({ ...resetQuiz(state), answers: { q1: "a" } });
     expect(retried.bestScore).toBe(100);

@@ -51,6 +51,8 @@ export interface QuizState {
   score: number | null;
   bestScore: number | null;
   attempts: number;
+  /** Soal yang sudah dijawab benar pada percobaan sebelumnya; tidak perlu dikerjakan ulang. */
+  locked: string[];
 }
 
 export interface ReflectionState {

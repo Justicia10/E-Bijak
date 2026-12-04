@@ -4,6 +4,7 @@ import { gsap } from "gsap";
 import { GameDialog } from "../../components/GameDialog";
 import { usePreferences } from "../../hooks/usePreferences";
 import { asset } from "../../lib/asset";
+import { MusicIcon } from "../../components/Settings";
 import { leaveScene, playTone, prefersReducedMotion, savePreference } from "../../lib/scene";
 import { useSession } from "../../state/SessionContext";
 
@@ -130,6 +131,19 @@ export function LandingPage() {
             <button className="nav-button" type="button" aria-label="Panduan" title="Panduan" onClick={() => { playTone(); setGuideOpen(true); }}>
               <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" /><path d="M9.3 9a2.8 2.8 0 0 1 5.4 1c0 1.8-2.7 2-2.7 4m0 3h.01" /></svg>
               <span>Panduan</span>
+            </button>
+            <button
+              className="nav-button music"
+              type="button"
+              aria-label="Musik latar"
+              aria-pressed={preferences.music}
+              title={preferences.music ? "Musik latar menyala" : "Musik latar mati"}
+              onClick={() => {
+                savePreference("music", !preferences.music);
+                playTone();
+              }}
+            >
+              <MusicIcon />
             </button>
             <button
               className="nav-button sound"

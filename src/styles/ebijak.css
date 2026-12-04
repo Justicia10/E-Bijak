@@ -280,3 +280,25 @@ html { font-size: clamp(16px, calc(0.5vw + 0.55vh + 5px), 19px); }
     .reflection-banner h1 { font-size: clamp(1.7rem, 8vw, 2.2rem); }
     .quiz-head h1 { font-size: clamp(1.8rem, 9vw, 2.3rem); }
 }
+
+/* Bab 4: petunjuk, gambar soal, dan soal yang sudah benar saat memperbaiki. */
+.quiz-intro { margin: 0 0 10px; font-size: .92rem; }
+.quiz-fixing { border-color: #6ba75c; background: #eef6e2; }
+.quiz-pictures { display: flex; flex-wrap: wrap; gap: 10px; margin: 0 0 12px; padding: 0; list-style: none; }
+.quiz-pictures li { display: grid; justify-items: center; gap: 4px; width: 96px; padding: 6px; border-radius: 14px; background: #fff; border: 1px solid #e3cfa2; font-size: .8rem; font-weight: 800; text-align: center; }
+.quiz-pictures img { width: 64px; height: 64px; object-fit: contain; }
+.quiz-helpers { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 10px; }
+.quiz-helpers .chapter-button:disabled { opacity: .45; cursor: default; }
+.quiz-hint { margin: 0 0 12px; padding: 10px 14px; border-radius: 14px; border: 2px dashed #e0a73a; background: #fff3cf; font-size: .95rem; line-height: 1.45; }
+.quiz-hint strong { color: #8a5a12; }
+.quiz-option:disabled { opacity: .45; cursor: default; transform: none; }
+.quiz-option[data-locked] { background: linear-gradient(#dcf0c8, #b9dd9a); border-color: #4f8f43; box-shadow: 0 3px #3e7535; cursor: default; transform: none; }
+.quiz-locked { margin: 10px 0 0; color: #2f7a3c; font-weight: 800; }
+.quiz-dots button[data-locked] { background: #2f7a3c; border-color: #2f7a3c; color: #fff; }
+.quiz-restart { margin: 8px 0 0; text-align: center; }
+.quiz-text-button { border: 0; background: none; color: #6b5a33; font: inherit; font-size: .85rem; font-weight: 700; text-decoration: underline; cursor: pointer; }
+.quiz-retry-tip { margin: 8px 0 12px; padding: 8px 12px; border-radius: 12px; background: #eef6e2; font-size: .9rem; }
+
+/* Tombol musik latar. */
+.landing-page .nav-button.music { padding: 0; }
+.music-button[aria-pressed="false"] { opacity: .7; }

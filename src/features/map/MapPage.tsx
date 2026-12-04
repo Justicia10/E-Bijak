@@ -2,11 +2,10 @@ import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { gsap } from "gsap";
 import { GameDialog } from "../../components/GameDialog";
-import { EffectsButton, SettingList, SettingsIcon } from "../../components/Settings";
+import { EffectsButton, MusicButton, SettingList, SettingsIcon } from "../../components/Settings";
 import { missionPath, missions } from "../../data/curriculum";
 import { usePreferences } from "../../hooks/usePreferences";
 import { asset, cssUrl } from "../../lib/asset";
-import { startMusic, stopMusic, unlockMusic } from "../../lib/music";
 import { leaveScene, motionEnabled, playTone } from "../../lib/scene";
 import { missionStatus, useSession } from "../../state/SessionContext";
 
@@ -30,25 +29,6 @@ export function MapPage() {
     document.title = "Peta Petualangan | E-BIJAK";
   }, []);
 
-  // Musik suasana hanya di peta, sama seperti versi lama.
-  useEffect(() => {
-    const unlock = () => unlockMusic();
-    const visibility = () => (document.hidden ? stopMusic() : startMusic());
-    document.addEventListener("pointerdown", unlock);
-    document.addEventListener("keydown", unlock);
-    document.addEventListener("visibilitychange", visibility);
-    startMusic();
-    return () => {
-      document.removeEventListener("pointerdown", unlock);
-      document.removeEventListener("keydown", unlock);
-      document.removeEventListener("visibilitychange", visibility);
-      stopMusic();
-    };
-  }, []);
-  useEffect(() => {
-    if (preferences.music) unlockMusic();
-    else stopMusic();
-  }, [preferences.music]);
 
   // Animasi dunia: daun, kilau air, awan, kupu-kupu, dan tim penjelajah.
   useEffect(() => {
@@ -206,6 +186,7 @@ export function MapPage() {
               </div>
               <progress value={completed} max={4} aria-label="Misi selesai" />
             </div>
+            <MusicButton />
             <EffectsButton />
             <button type="button" className="icon-button" aria-label="Pengaturan" title="Pengaturan" onClick={() => { playTone(); setDialog("settings"); }}>
               <SettingsIcon />

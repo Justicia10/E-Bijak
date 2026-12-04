@@ -1,33 +1,49 @@
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { GameDialog } from "../../components/GameDialog";
+import { objectImage } from "../../data/chapterOne";
 import { quiz } from "../../data/quiz";
+import { usePreferences } from "../../hooks/usePreferences";
 import { asset, cssUrl } from "../../lib/asset";
 import { leaveScene, playRetry, playTone } from "../../lib/scene";
-import { passed, resetQuiz, submitQuiz, topicsToReview, unanswered } from "../../state/quizLogic";
+import { indonesianVoice, onVoicesChanged, speak, stopVoice } from "../../lib/speech";
+import { passed, resetQuiz, retryWrong, submitQuiz, unanswered, wrongIndexes } from "../../state/quizLogic";
 import { useSession } from "../../state/SessionContext";
 
 const letters = ["A", "B", "C", "D"];
 const backdrop = "assets/chapter-1/environment/gazebo.webp";
 
 // Bab 4 — Kuis Evaluasi (L-07) dan pesan semangat bila skor di bawah 75 (L-09).
+// Setiap soal punya petunjuk dan tombol dengarkan. Bila belum lulus, siswa cukup memperbaiki soal yang keliru.
 export function QuizPage() {
   const { student, update } = useSession();
   const navigate = useNavigate();
+  const preferences = usePreferences();
   const state = student!.quiz;
-  const [index, setIndex] = useState(() => Math.max(0, Math.min(quiz.questions.length - 1, unanswered(state.answers)[0] ?? 0)));
+  const locked = new Set(state.locked);
+  const fixing = locked.size > 0 && state.score === null;
+  const firstOpen = () => quiz.questions.findIndex((question) => !locked.has(question.id) && !state.answers[question.id]);
+  const [index, setIndex] = useState(() => Math.max(0, firstOpen()));
+  const [hintsOpen, setHintsOpen] = useState<Record<string, boolean>>({});
   const [warning, setWarning] = useState("");
   const [retryOpen, setRetryOpen] = useState(false);
+  const [voiceReady, setVoiceReady] = useState(() => Boolean(indonesianVoice()));
   const heading = useRef<HTMLHeadingElement>(null);
   const firstRender = useRef(true);
   const question = quiz.questions[index];
   const answeredCount = quiz.questions.length - unanswered(state.answers).length;
+  const isLocked = locked.has(question.id);
+  // Saat memperbaiki, petunjuk soal yang keliru langsung dibuka.
+  const hintShown = hintsOpen[question.id] ?? (fixing && !isLocked);
+  const correctCount = state.score === null ? 0 : quiz.questions.length - wrongIndexes(state.answers).length;
 
   useEffect(() => {
     document.title = "Bab 4 — Kuis Evaluasi | E-BIJAK";
+    return onVoicesChanged(() => setVoiceReady(Boolean(indonesianVoice())));
   }, []);
 
   useEffect(() => {
+    stopVoice();
     if (firstRender.current) {
       firstRender.current = false;
       return;
@@ -35,16 +51,29 @@ export function QuizPage() {
     heading.current?.focus();
   }, [index]);
 
+  function go(next: number) {
+    playTone();
+    setIndex(next);
+  }
+
   function answer(optionId: string) {
+    if (isLocked) return;
     playTone();
     setWarning("");
     update((record) => ({ ...record, quiz: { ...record.quiz, answers: { ...record.quiz.answers, [question.id]: optionId } } }));
   }
 
+  function listen() {
+    const options = question.options.map((option, optionIndex) =>
+      question.type === "benar-salah" ? option.text : `${letters[optionIndex]}, ${option.text}`,
+    );
+    speak(`${question.prompt} ${options.join(". ")}.`, { rate: 0.9 });
+  }
+
   function submit() {
     const missing = unanswered(state.answers);
     if (missing.length) {
-      setWarning(`Masih ada ${missing.length} soal yang belum dijawab: soal ${missing.map((item) => item + 1).join(", ")}.`);
+      setWarning(`Masih ada soal yang belum dijawab: nomor ${missing.map((item) => item + 1).join(", ")}. Ayo isi dulu!`);
       setIndex(missing[0]);
       playRetry();
       return;
@@ -60,14 +89,23 @@ export function QuizPage() {
     }
   }
 
-  function retryQuiz() {
-    update((record) => ({ ...record, quiz: resetQuiz(record.quiz) }));
-    setIndex(0);
+  function fixWrong() {
+    const next = retryWrong(state);
+    update((record) => ({ ...record, quiz: next }));
+    setHintsOpen({});
     setWarning("");
     setRetryOpen(false);
+    setIndex(Math.max(0, quiz.questions.findIndex((item) => !next.locked.includes(item.id))));
   }
 
-  const review = state.score !== null && !passed(state.score) ? topicsToReview(state.answers) : [];
+  function restart() {
+    update((record) => ({ ...record, quiz: resetQuiz(record.quiz) }));
+    setHintsOpen({});
+    setWarning("");
+    setIndex(0);
+  }
+
+  const lastIndex = quiz.questions.length - 1;
 
   return (
     <main className="mission-scene quiz-scene" style={{ "--info-art": cssUrl(backdrop) } as CSSProperties} aria-labelledby="quiz-title">
@@ -87,42 +125,96 @@ export function QuizPage() {
           <p className="info-note">
             Kamu sudah lulus kuis dengan skor {state.bestScore}. <Link to="/petualangan/refleksi">Buka Jurnal Aku Anak BIJAK</Link>
           </p>
-        ) : null}
+        ) : fixing ? (
+          <p className="info-note quiz-fixing">
+            ✓ {locked.size} soal sudah benar dan tersimpan. Perbaiki {quiz.questions.length - locked.size} soal lagi. Petunjuknya sudah dibuka untukmu.
+          </p>
+        ) : (
+          <p className="quiz-intro">Pilih satu jawaban di setiap soal. Bingung? Tekan <strong>Petunjuk</strong> atau <strong>Dengarkan Soal</strong>.</p>
+        )}
 
         <div className="quiz-progress" aria-label={`${answeredCount} dari ${quiz.questions.length} soal dijawab`}>
           <div className="quiz-progress-bar">
             <span style={{ width: `${(answeredCount / quiz.questions.length) * 100}%` }} />
           </div>
           <ol className="quiz-dots">
-            {quiz.questions.map((item, itemIndex) => (
-              <li key={item.id}>
-                <button
-                  type="button"
-                  aria-label={`Soal ${itemIndex + 1}${state.answers[item.id] ? ", sudah dijawab" : ", belum dijawab"}`}
-                  aria-current={itemIndex === index ? "step" : undefined}
-                  data-answered={state.answers[item.id] ? "" : undefined}
-                  onClick={() => {
-                    playTone();
-                    setIndex(itemIndex);
-                  }}
-                >
-                  {itemIndex + 1}
-                </button>
-              </li>
-            ))}
+            {quiz.questions.map((item, itemIndex) => {
+              const done = locked.has(item.id);
+              return (
+                <li key={item.id}>
+                  <button
+                    type="button"
+                    aria-label={`Soal ${itemIndex + 1}${done ? ", sudah benar" : state.answers[item.id] ? ", sudah dijawab" : ", belum dijawab"}`}
+                    aria-current={itemIndex === index ? "step" : undefined}
+                    data-answered={state.answers[item.id] ? "" : undefined}
+                    data-locked={done ? "" : undefined}
+                    onClick={() => go(itemIndex)}
+                  >
+                    {done ? "✓" : itemIndex + 1}
+                  </button>
+                </li>
+              );
+            })}
           </ol>
         </div>
 
-        <article className="quiz-card" aria-live="polite">
+        <article className="quiz-card">
           <p className="quiz-meta">
-            Soal {index + 1} dari {quiz.questions.length} · {question.type === "benar-salah" ? "Benar atau Salah" : "Pilihan Ganda"}
+            Soal {index + 1} dari {quiz.questions.length} · {question.type === "benar-salah" ? "Benar atau Salah?" : "Pilih satu jawaban"}
           </p>
           <h2 ref={heading} tabIndex={-1}>{question.prompt}</h2>
+
+          {question.pictures ? (
+            <ul className="quiz-pictures" aria-label="Gambar soal">
+              {question.pictures.map((picture) => (
+                <li key={picture.key}>
+                  <img src={asset(objectImage(picture.key))} alt="" />
+                  <span>{picture.label}</span>
+                </li>
+              ))}
+            </ul>
+          ) : null}
+
+          <div className="quiz-helpers">
+            <button
+              type="button"
+              className="chapter-button small quiz-hint-button"
+              aria-expanded={hintShown}
+              aria-controls={`hint-${question.id}`}
+              disabled={isLocked}
+              onClick={() => {
+                playTone();
+                setHintsOpen({ ...hintsOpen, [question.id]: !hintShown });
+              }}
+            >
+              <span aria-hidden="true">💡</span> {hintShown ? "Tutup Petunjuk" : "Petunjuk"}
+            </button>
+            {voiceReady && preferences.voice ? (
+              <button type="button" className="chapter-button small" onClick={listen}>
+                <span aria-hidden="true">🔊</span> Dengarkan Soal
+              </button>
+            ) : null}
+          </div>
+          {hintShown && !isLocked ? (
+            <p className="quiz-hint" id={`hint-${question.id}`} role="note">
+              <strong>Petunjuk:</strong> {question.hint}
+            </p>
+          ) : null}
+
           <div className={`quiz-options${question.type === "benar-salah" ? " is-true-false" : ""}`} role="radiogroup" aria-label="Pilihan jawaban">
             {question.options.map((option, optionIndex) => {
               const selected = state.answers[question.id] === option.id;
               return (
-                <button key={option.id} type="button" role="radio" aria-checked={selected} className="quiz-option" onClick={() => answer(option.id)}>
+                <button
+                  key={option.id}
+                  type="button"
+                  role="radio"
+                  aria-checked={selected}
+                  disabled={isLocked && !selected}
+                  className="quiz-option"
+                  data-locked={isLocked && selected ? "" : undefined}
+                  onClick={() => answer(option.id)}
+                >
                   <span className="quiz-letter" aria-hidden="true">
                     {question.type === "benar-salah" ? (option.id === "benar" ? "✓" : "✗") : letters[optionIndex]}
                   </span>
@@ -131,16 +223,17 @@ export function QuizPage() {
               );
             })}
           </div>
+          {isLocked ? <p className="quiz-locked" role="status">✓ Jawabanmu di soal ini sudah benar.</p> : null}
         </article>
 
         <p className="quiz-warning" role="alert">{warning}</p>
 
         <nav className="quiz-nav" aria-label="Navigasi soal">
-          <button type="button" className="chapter-button" disabled={index === 0} onClick={() => { playTone(); setIndex(index - 1); }}>
+          <button type="button" className="chapter-button" disabled={index === 0} onClick={() => go(index - 1)}>
             ‹ Sebelumnya
           </button>
-          {index < quiz.questions.length - 1 ? (
-            <button type="button" className="chapter-button primary" onClick={() => { playTone(); setIndex(index + 1); }}>
+          {index < lastIndex ? (
+            <button type="button" className="chapter-button primary" onClick={() => go(index + 1)}>
               Selanjutnya ›
             </button>
           ) : (
@@ -149,30 +242,29 @@ export function QuizPage() {
             </button>
           )}
         </nav>
+        {fixing ? (
+          <p className="quiz-restart">
+            <button type="button" className="quiz-text-button" onClick={restart}>Mulai kuis dari awal</button>
+          </p>
+        ) : null}
       </section>
 
       <GameDialog open={retryOpen} onClose={() => setRetryOpen(false)} className="game-dialog quiz-retry" labelledBy="quiz-retry-title" describedBy="quiz-retry-text">
         <img className="quiz-retry-art" src={asset("assets/chapter-1/characters/bijak-peek.png")} alt="" />
-        <h2 id="quiz-retry-title">Jangan Menyerah!</h2>
+        <h2 id="quiz-retry-title">Hampir Berhasil!</h2>
         <p id="quiz-retry-text">
-          Skormu <strong>{state.score}</strong>. Kamu butuh skor {quiz.passingScore} untuk membuka Jurnal Aku Anak BIJAK. Coba baca lagi materinya, lalu ulangi kuis.
+          Kamu menjawab benar <strong>{correctCount} dari {quiz.questions.length}</strong> soal (skor {state.score}). Butuh skor {quiz.passingScore} untuk membuka Jurnal Aku Anak BIJAK.
         </p>
-        {review.length ? (
-          <div className="quiz-review">
-            <strong>Bagian yang bisa kamu baca lagi:</strong>
-            <ul>
-              {review.map((item) => (
-                <li key={item}>{item}</li>
-              ))}
-            </ul>
-          </div>
-        ) : null}
+        <p className="quiz-retry-tip">
+          Jawaban yang sudah benar tetap tersimpan. Kamu cukup memperbaiki soal nomor{" "}
+          <strong>{wrongIndexes(state.answers).map((item) => item + 1).join(", ")}</strong> dengan bantuan petunjuk.
+        </p>
         <div className="chapter-actions">
           <button type="button" className="chapter-button" onClick={() => { setRetryOpen(false); leaveScene(() => navigate("/petualangan")); }}>
             Ulangi Materi
           </button>
-          <button type="button" className="chapter-button primary" onClick={retryQuiz}>
-            Ulangi Kuis
+          <button type="button" className="chapter-button primary" onClick={fixWrong}>
+            Perbaiki Soal yang Keliru
           </button>
         </div>
       </GameDialog>
