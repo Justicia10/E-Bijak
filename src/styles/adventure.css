@@ -1,0 +1,257 @@
+:root {
+    color-scheme: light;
+    font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+    --ink: #233d32;
+    --cream: #fff5d7;
+    --edge: #dec38c;
+    --heading: 'Fredoka', system-ui, sans-serif;
+    background: #25483b;
+    color: var(--ink);
+}
+*, *::before, *::after { box-sizing: border-box; }
+body { margin: 0; min-width: 0; }
+button, a { -webkit-tap-highlight-color: transparent; }
+button { font: inherit; color: inherit; cursor: pointer; }
+a { color: inherit; }
+:focus-visible { outline: 3px solid #063d7a; outline-offset: 4px; }
+[hidden] { display: none !important; }
+
+.adventure { position: relative; min-height: max(590px, 100svh); isolation: isolate; overflow: clip; background: #5f9e76; }
+.hud {
+    position: absolute;
+    inset: clamp(13px, 2.4vw, 35px) clamp(15px, 2.7vw, 44px) auto;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    align-items: start;
+    gap: 14px;
+    z-index: 5;
+}
+.player, .progress, .icon-button, .guide-button {
+    border: 2px solid #fff7dd;
+    background: linear-gradient(#fff9e7, #f8e8bd);
+    box-shadow: 0 4px 0 #6f6746, 0 7px 16px #19332c52, inset 0 0 0 1px #bea47170;
+}
+.player { display: flex; align-items: center; gap: 9px; padding: 5px 13px 5px 5px; border-radius: 17px; width: max-content; max-width: 100%; min-width: 0; }
+.avatar {
+    display: block;
+    flex: 0 0 43px;
+    width: 43px;
+    height: 43px;
+    border-radius: 12px;
+    border: 2px solid #f7dd93;
+    background: #a8d86e var(--avatar-art) 65.5% 69% / 640% auto no-repeat;
+}
+.player div { min-width: 0; }
+.player strong, .player small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.player strong { font: 600 1.15rem/1.05 var(--heading); }
+.player small { margin-top: 3px; font-size: .69rem; font-weight: 800; }
+
+.map-title {
+    position: relative;
+    min-width: 260px;
+    padding: 9px clamp(21px, 3.4vw, 55px) 12px;
+    border: 2px solid #f3bd73;
+    border-radius: 16px 16px 24px 24px;
+    background: radial-gradient(ellipse at top, #cc914e70, transparent 72%), repeating-linear-gradient(176deg, #ffffff08 0 2px, transparent 3px 12px), linear-gradient(#9a6238, #67371f);
+    box-shadow: 0 5px 0 #472918, 0 12px 19px #20372e68, inset 0 0 0 3px #562e2355;
+    color: #fff5d3;
+    text-align: center;
+}
+.map-title::before, .map-title::after { content: ''; position: absolute; top: 45%; width: 21px; height: 11px; border-radius: 90% 0; background: linear-gradient(#b7e069, #569054); box-shadow: 0 2px #243d2c50; }
+.map-title::before { left: -7px; rotate: 25deg; }
+.map-title::after { right: -7px; rotate: 110deg; }
+.map-title h1 { margin: 0; font: 700 clamp(1.7rem, 3.2vw, 3.2rem)/.98 var(--heading); letter-spacing: -.015em; text-shadow: 0 3px #482618; }
+.map-title p { margin: 6px 0 0; color: #ffe9b6; font-size: clamp(.68rem, 1vw, .88rem); font-weight: 800; }
+
+.controls { display: flex; justify-content: flex-end; gap: clamp(5px, .65vw, 11px); }
+.progress { min-width: 127px; min-height: 49px; padding: 5px 9px; border-radius: 14px; }
+.progress div { display: flex; justify-content: space-between; align-items: center; gap: 8px; white-space: nowrap; font-size: .64rem; font-weight: 800; }
+.progress strong { font: 600 1.13rem/1 var(--heading); }
+.progress progress { display: block; width: 100%; height: 7px; margin-top: 5px; appearance: none; background: #d9c598; border-radius: 10px; overflow: hidden; }
+.progress progress::-webkit-progress-bar { background: #d9c598; }
+.progress progress::-webkit-progress-value { background: #5c9b47; }
+.progress progress::-moz-progress-bar { background: #5c9b47; }
+.icon-button { display: grid; place-items: center; width: 49px; height: 49px; flex: 0 0 49px; padding: 0; border-radius: 14px; }
+.icon-button svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.audible, [aria-pressed="true"] .muted { display: none; }
+[aria-pressed="true"] .audible { display: initial; }
+
+.map-world { position: absolute; inset: 0; }
+.map-art { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: fill; }
+.map-world::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(#18382440, transparent 26%, transparent 80%, #15312965); }
+.map-effects { position: absolute; z-index: 1; inset: 0; pointer-events: none; }
+.sunlight { position: absolute; inset: 0; background: radial-gradient(ellipse at 16% 8%, #fff0a54a, transparent 52%); }
+.leaf { position: absolute; top: 33%; left: 43%; width: 17px; height: 8px; border-radius: 80% 0; background: #cce671; box-shadow: 0 1px 3px #2e532b80; }
+.leaf:nth-of-type(3) { top: 58%; left: 88%; background: #f7cf57; }
+.leaf:nth-of-type(4) { top: 70%; left: 9%; width: 12px; }
+.glimmer { position: absolute; top: 53%; left: 53%; width: 36px; height: 3px; border-radius: 100%; background: #d8faffb3; filter: blur(1px); }
+.glimmer:nth-of-type(6) { top: 62%; left: 46%; width: 22px; }
+.cloud-drift { position: absolute; top: 6%; left: 35%; width: 100px; height: 16px; border-radius: 75%; background: #fffbec9c; filter: blur(5px); }
+.map-butterfly { position: absolute; top: 60%; left: 60%; width: 14px; height: 9px; filter: drop-shadow(0 1px 1px #37251590); }
+.map-butterfly::before, .map-butterfly::after { content: ''; position: absolute; width: 8px; height: 8px; border: 1px solid #fbea83; background: #ed9e30; }
+.map-butterfly::before { left: 0; border-radius: 80% 60% 20% 75%; }
+.map-butterfly::after { right: 0; border-radius: 60% 80% 75% 20%; }
+.map-cast { position: absolute; z-index: 2; left: 50%; bottom: 1.5%; width: clamp(190px, 23vw, 390px); height: 38%; transform: translateX(-50%); pointer-events: none; }
+.map-cast::before { content: ''; position: absolute; bottom: 7%; inset-inline: 10%; height: 14%; border-radius: 50%; background: #19372766; filter: blur(13px); }
+.map-cast img { position: relative; display: block; width: 100%; height: 100%; object-fit: contain; object-position: bottom center; filter: drop-shadow(0 8px 7px #21312667); }
+
+.missions { margin: 0; padding: 0; list-style: none; }
+.daun { --pin: #286c3d; --pin-light: #83ac47; --halo: #d9f485; }
+.langit { --pin: #176184; --pin-light: #60a9c8; --halo: #c6f0ff; }
+.jingga { --pin: #974617; --pin-light: #dd8b3c; --halo: #ffdead; }
+.ungu { --pin: #62418a; --pin-light: #a77ec8; --halo: #f3dfff; }
+.mission-pin { position: absolute; z-index: 3; left: 22%; top: 46%; transform: translate(-50%, -50%); }
+.mission-pin:nth-child(2) { left: 79%; top: 46%; }
+.mission-pin:nth-child(3) { left: 21%; top: 78%; }
+.mission-pin:nth-child(4) { left: 79%; top: 77%; }
+.mission-link {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    width: clamp(197px, 21vw, 305px);
+    min-height: 62px;
+    padding: 6px 9px 6px 6px;
+    border: 2px solid #fff6d8;
+    border-radius: 16px;
+    background: linear-gradient(#fff9e6, #f8e7bd);
+    box-shadow: 0 5px var(--pin), 0 9px 21px #18362677, inset 0 0 0 1px #d4b987;
+    text-decoration: none;
+}
+.mission-link::after { content: ''; position: absolute; top: 100%; left: 50%; width: 12px; height: 12px; transform: translate(-50%, -3px) rotate(45deg); border-radius: 0 0 3px; background: var(--pin); z-index: -1; }
+.mission-number, .mission-play { display: grid; place-items: center; color: white; background: linear-gradient(var(--pin-light), var(--pin)); box-shadow: inset 0 1px 0 #ffffff66, 0 2px 0 #0003; }
+.mission-number { flex: 0 0 39px; height: 40px; border-radius: 11px; font: 600 1.18rem/1 var(--heading); text-shadow: 0 1px #0008; }
+.mission-label { min-width: 0; flex: 1; }
+.mission-location { display: block; margin-bottom: 2px; color: var(--pin); font-size: clamp(.63rem, .9vw, .75rem); font-weight: 800; }
+.mission-label strong { display: block; font: 600 clamp(1rem, 1.55vw, 1.45rem)/1.03 var(--heading); }
+.mission-play { width: 29px; height: 29px; flex: 0 0 29px; padding: 6px; border-radius: 50%; fill: currentColor; }
+.icon-button, .mission-link, .game-button, .guide-button { transition: transform .16s, filter .16s; }
+.icon-button:hover, .mission-link:hover, .game-button:hover, .guide-button:hover { transform: translateY(-3px); filter: brightness(1.06); }
+.mission-link:hover { box-shadow: 0 5px var(--pin), 0 0 0 4px var(--halo), 0 9px 23px #1836268a; }
+.icon-button:active, .mission-link:active, .game-button:active, .guide-button:active { transform: translateY(2px); }
+
+.guide { position: absolute; z-index: 4; inset: auto auto clamp(13px, 2.4vw, 36px) clamp(15px, 2.7vw, 44px); }
+.guide-button { display: flex; align-items: center; gap: 7px; padding: 4px 11px 4px 4px; min-height: 44px; border-radius: 999px; font-size: .75rem; font-weight: 800; }
+.guide-button .avatar { width: 32px; height: 32px; min-width: 32px; flex-basis: 32px; border-radius: 50%; }
+.guide-message { position: absolute; bottom: 0; left: calc(100% + 10px); width: min(260px, 73vw); padding: 12px 15px; border: 2px solid var(--edge); border-radius: 17px 17px 17px 3px; background: #fff9e9; box-shadow: 0 5px 18px #19332c52; font-weight: 700; font-size: .82rem; overflow-wrap: anywhere; }
+.guide-message p { margin: 0; line-height: 1.55; }
+
+.game-dialog, .mission-panel { max-width: 435px; width: calc(100% - 28px); border: 2px solid #eac484; border-radius: 24px; padding: clamp(16px, 4vw, 29px); background: linear-gradient(#fff9e3, #f2e0ad); color: var(--ink); box-shadow: 0 7px 0 #896634, 0 17px 40px #1b3029a0; }
+.game-dialog { max-height: calc(100svh - 36px); }
+.game-dialog::backdrop { background: #0d2a24b8; backdrop-filter: blur(4px); }
+.game-dialog h2, .mission-panel h1 { margin: 0 0 13px; font: 700 clamp(2rem, 5vw, 2.9rem)/1 var(--heading); color: #28583d; }
+.game-dialog p, .mission-panel p { font-size: .9rem; line-height: 1.6; }
+.game-button, .setting {
+    display: flex; align-items: center; justify-content: center; width: 100%; min-height: 45px; padding: 8px 11px;
+    border: 1px solid #c69643; border-radius: 12px; background: linear-gradient(#ffe69d, #edb447);
+    box-shadow: 0 3px 0 #a47132; color: #402d14; font-size: .88rem; font-weight: 800; text-align: center; text-decoration: none;
+}
+.game-button { margin-top: 9px; }
+.game-button.neutral, .setting { background: #fff9e9; border-color: #d7bd89; box-shadow: 0 2px 0 #c9ab78; }
+.game-button.quiet { background: #f9e5d1; border-color: #d5a181; color: #652f25; box-shadow: 0 2px 0 #c19a77; }
+.setting-list { display: grid; gap: 7px; }
+.setting { justify-content: space-between; }
+.setting-state { border-radius: 999px; padding: 3px 8px; background: #eadcca; min-width: 53px; }
+.setting[aria-pressed="true"] .setting-state { background: #dcecc4; color: #214d34; }
+.setting:disabled { opacity: .66; cursor: default; }
+
+.mission-scene { position: relative; isolation: isolate; min-height: 100svh; display: grid; place-items: center; padding: 16px 0; }
+.mission-backdrop { position: absolute; z-index: -2; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.mission-scene::before { content: ''; position: absolute; z-index: -1; inset: 0; background: #16362a78; }
+.mission-panel { max-width: 510px; }
+.mission-panel .mission-eyebrow { color: var(--pin); font-size: .78rem; font-weight: 800; }
+
+@media (max-width: 790px), (max-width: 1150px) and (orientation: portrait) {
+    .adventure { min-height: 100svh; padding-bottom: 12px; background: linear-gradient(#413d29, #284b3a 62%); }
+    .hud { position: relative; inset: auto; grid-template-columns: minmax(0, 1fr) auto; gap: 12px 7px; padding: 11px 11px 0; }
+    .map-title { grid-row: 2; grid-column: 1 / -1; justify-self: center; min-width: 0; padding-inline: 25px; z-index: 1; }
+    .map-world { position: relative; display: grid; grid-template-rows: auto auto; padding-top: clamp(175px, 46vw, 400px); margin-top: -14px; }
+    .map-art { height: clamp(175px, 46vw, 400px); object-fit: cover; object-position: center 46%; }
+    .map-world::after, .map-effects { height: clamp(175px, 46vw, 400px); }
+    .map-world::after { background: linear-gradient(0deg, #304938 0%, transparent 37%); }
+    .map-cast { bottom: auto; top: clamp(47px, 13vw, 132px); height: clamp(123px, 29vw, 247px); width: clamp(130px, 31vw, 250px); }
+    .missions { position: relative; z-index: 3; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 11px 8px; padding: 6px 11px 9px; }
+    .mission-pin:nth-child(n) { position: static; transform: none; }
+    .mission-link { width: 100%; height: 100%; gap: 6px; min-height: 58px; }
+    .mission-link::after { display: none; }
+    .mission-number { flex-basis: 28px; height: 31px; font-size: .92rem; border-radius: 8px; }
+    .mission-play { display: none; }
+    .guide { position: relative; inset: auto; margin: 10px 11px 5px; }
+    .guide-message { position: static; width: min(290px, 100%); margin-top: 8px; }
+}
+@media (max-width: 460px) {
+    .controls { gap: 4px; }
+    .player { gap: 4px; padding-right: 6px; }
+    .player strong { font-size: .89rem; }
+    .player small { font-size: .59rem; }
+    .avatar { flex-basis: 32px; width: 32px; height: 32px; }
+    .progress { min-width: 76px; padding: 3px 5px; min-height: 44px; }
+    .progress div { display: block; line-height: 1; font-size: .56rem; }
+    .progress strong, .progress span { display: block; }
+    .progress strong { font-size: .94rem; }
+    .progress progress { height: 5px; margin-top: 4px; }
+    .icon-button { width: 44px; height: 44px; flex-basis: 44px; }
+    .icon-button svg { width: 20px; height: 20px; }
+    .mission-link { padding-right: 5px; }
+    .mission-label strong { font-size: .94rem; }
+}
+@media (max-width: 340px) {
+    .player .avatar { display: none; }
+    .player { padding-left: 6px; }
+    .missions { grid-template-columns: 1fr; }
+    .mission-play { display: grid; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { transition: none !important; }
+}
+
+/* The HUD stays outside the scrolling world. */
+.adventure { --step: 38vw; --cast-width: min(14vw, 230px); --scroll-range: calc(4 * var(--step) - 100vw); min-height: max(490px, 100svh); background: #acc7d5; }
+.adventure .hud { position: absolute; }
+.map-scroll { position: absolute; inset: 0; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; scroll-snap-type: x mandatory; overscroll-behavior-x: contain; }
+.map-scroll::-webkit-scrollbar { display: none; }
+.map-scroll:focus-visible { outline-offset: -4px; }
+.map-scroll.is-dragging { scroll-snap-type: none; cursor: grabbing; user-select: none; }
+.map-scroll.is-dragging a { pointer-events: none; }
+.adventure .map-world { position: relative; display: block; width: calc(4 * var(--step)); height: 100%; padding: 0; margin: 0; overflow: hidden; }
+.adventure .map-art { inset: 0 auto 0 0; width: calc(4 * var(--step)); height: 100%; background: var(--panorama) center / 100% 100% no-repeat; }
+.map-snap { position: absolute; width: 1px; height: 1px; left: calc(var(--scroll-range) * var(--stop) / 3); scroll-snap-align: start; pointer-events: none; }
+.adventure .map-world::after, .adventure .map-effects { height: 100%; }
+.adventure .map-effects { width: calc(4 * var(--step)); }
+.adventure .map-world::after { background: linear-gradient(#12322a36, transparent 24%, transparent 79%, #183e3080); }
+.adventure .missions { position: absolute; inset: 0 auto 0 0; display: flex; width: calc(4 * var(--step)); gap: 0; padding: 0; pointer-events: none; }
+.adventure .mission-pin:nth-child(n) { position: relative; inset: auto; display: flex; align-items: flex-start; justify-content: center; flex: 0 0 var(--step); transform: none; padding-top: max(230px, 72vh); }
+.adventure .mission-pin:first-child { padding-inline: calc(var(--cast-width) + clamp(18px, 1.6vw, 32px)) 12px; }
+.adventure .mission-pin:first-child .mission-link { width: min(100%, 300px); }
+.adventure .mission-pin:last-child .mission-link { right: 7%; }
+.adventure .mission-link { position: relative; pointer-events: auto; width: min(69%, 300px); height: auto; min-height: 61px; }
+.adventure .mission-link::after { display: none; }
+.adventure .mission-play { display: grid; }
+.adventure .mission-label strong { font-size: clamp(1rem, 1.55vw, 1.45rem); }
+.adventure .map-cast { left: 0; bottom: 9%; top: auto; width: var(--cast-width); height: 32%; transform: none; }
+.map-arrows { position: absolute; z-index: 4; inset: 52% 13px auto; display: flex; justify-content: space-between; pointer-events: none; }
+.map-arrows button { pointer-events: auto; border-radius: 50%; font: 700 2.25rem/1 var(--heading); }
+.map-arrows button:disabled { opacity: .42; cursor: default; transform: none; }
+.map-dots { position: absolute; z-index: 4; bottom: 20px; left: 50%; transform: translateX(-50%); display: flex; padding: 2px 5px; border: 2px solid #fff7dd; border-radius: 999px; background: #fff4d8; box-shadow: 0 3px 0 #8b7546; }
+.map-dots button { display: grid; place-items: center; width: 32px; height: 32px; padding: 0; border: 0; border-radius: 50%; background: transparent; }
+.map-dots button::after { content: ''; width: 10px; height: 10px; border-radius: 50%; background: #c8b78b; }
+.map-dots button[aria-current]::after { background: #427e41; }
+.adventure .guide { position: absolute; inset: auto auto 20px 18px; margin: 0; }
+@media (max-width: 1000px) { .adventure { --step: 44vw; } }
+@media (max-width: 620px) {
+    .adventure { --step: 82vw; min-height: max(520px, 100svh); }
+    .adventure .hud { padding: 0; inset: 9px 8px auto; }
+    .adventure .map-art { top: auto; bottom: 0; height: 78%; mask-image: linear-gradient(transparent, #000 13%); }
+    .adventure .map-cast { width: 39vw; height: 23%; bottom: 31%; }
+    .adventure .mission-pin:first-child { padding-inline: 0; }
+    .adventure .mission-pin:first-child .mission-link { width: 76%; }
+    .adventure .mission-pin:nth-child(n) { padding-top: 74vh; }
+    .adventure .mission-link { width: 76%; margin-left: 9%; }
+    .adventure .guide { left: 8px; bottom: 11px; }
+    .guide-button > span:last-child { display: none; }
+    .guide-button { padding: 4px; min-width: 44px; justify-content: center; }
+    .adventure .guide-message { position: absolute; inset: auto auto calc(100% + 8px) 0; }
+    .map-dots { bottom: 12px; }
+    .map-arrows { inset-inline: 6px; }
+    .map-arrows button { width: 44px; height: 44px; flex-basis: 44px; }
+}
