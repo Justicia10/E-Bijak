@@ -23,7 +23,7 @@ export const curriculum = {
 /** Petunjuk penggunaan tombol (L-03, tab Petunjuk). */
 export const guideItems = [
   { icon: "›", title: "Selanjutnya dan Kembali", text: "Tekan Selanjutnya untuk membuka tahap berikutnya dan Kembali untuk melihat tahap sebelumnya." },
-  { icon: "▦", title: "Daftar Isi", text: "Peta Petualangan adalah daftar isi. Ketuk lokasi untuk langsung membuka bab yang ingin kamu pelajari." },
+  { icon: "▦", title: "Daftar Isi", text: "Daftar Isi muncul setelah kamu masuk. Ketuk kartu bab untuk langsung membuka bab itu. Tombol Daftar Isi di setiap bab membukanya lagi." },
   { icon: "♪", title: "Suara", text: "Tombol suara menyalakan atau mematikan efek suara. Atur musik, suara pemandu, dan animasi di Pengaturan." },
   { icon: "▶", title: "Dengarkan Bacaan", text: "Bacaan dapat dibacakan dengan kecepatan normal atau pelan. Dengarkan, lalu tirukan." },
   { icon: "?", title: "Glosarium", text: "Kata bergaris bawah bisa diketuk untuk melihat arti, gambar, dan cara membacanya." },
@@ -32,10 +32,10 @@ export const guideItems = [
 
 /** Misi pada Peta Petualangan, yang sekaligus menjadi Daftar Isi Interaktif. */
 export const missions = [
-  { slug: "amati-prediksi", number: "01", chapter: "Bab 1", title: "Amati & Prediksi", location: "Taman Sekolah", color: "daun", stage: "Direct & Predict" },
-  { slug: "eksplorasi-bacaan", number: "02", chapter: "Bab 2", title: "Eksplorasi Bacaan", location: "Perpustakaan", color: "langit", stage: "Reading & Prove" },
-  { slug: "pilih-aksimu", number: "03", chapter: "Bab 3", title: "Pilih Aksimu!", location: "Zona Lingkungan", color: "jingga", stage: "Thinking" },
-  { slug: "evaluasi-refleksi", number: "04", chapter: "Bab 4", title: "Evaluasi & Refleksi", location: "Aula Sekolah", color: "ungu", stage: "Refleksi" },
+  { slug: "amati-prediksi", number: "01", chapter: "Bab 1", title: "Amati & Prediksi", location: "Taman Sekolah", color: "daun", stage: "Direct & Predict", icon: "🎬", tocTitle: "Fenomena Sampah & Membaca Fasih", summary: "Tonton video, tebak penyebab bau, dan kenali kata-kata baru." },
+  { slug: "eksplorasi-bacaan", number: "02", chapter: "Bab 2", title: "Eksplorasi Bacaan", location: "Perpustakaan", color: "langit", stage: "Reading & Prove", icon: "📖", tocTitle: "Eksplorasi Isi Bacaan", summary: "Baca cerpen, perbesar infografis, dan buktikan tebakanmu." },
+  { slug: "pilih-aksimu", number: "03", chapter: "Bab 3", title: "Pilih Aksimu!", location: "Zona Lingkungan", color: "jingga", stage: "Thinking", icon: "♻️", tocTitle: "Aplikasi Nilai Lingkungan", summary: "Pilih aksi memilah sampah terbaik dan lihat dampaknya." },
+  { slug: "evaluasi-refleksi", number: "04", chapter: "Bab 4", title: "Evaluasi & Refleksi", location: "Aula Sekolah", color: "ungu", stage: "Refleksi", icon: "🏆", tocTitle: "Evaluasi & Komitmen Diri", summary: "Kerjakan kuis, isi jurnal, dan cetak sertifikatmu." },
 ] as const;
 
 export type MissionSlug = (typeof missions)[number]["slug"];

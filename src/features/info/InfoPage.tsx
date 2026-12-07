@@ -111,7 +111,11 @@ export function InfoPage() {
 
           {active === "profil" ? (
             <div className="info-profile">
-              <img src={asset(characters.bijak.framePortrait ?? characters.bijak.portrait)} alt="" />
+              {developer.photo ? (
+                <img className="info-profile-photo" src={asset(developer.photo)} alt={`Foto ${developer.name}`} />
+              ) : (
+                <img src={asset(characters.bijak.framePortrait ?? characters.bijak.portrait)} alt="" />
+              )}
               <div>
                 <h2>{developer.name}</h2>
                 <p className="info-chip">{developer.role}</p>

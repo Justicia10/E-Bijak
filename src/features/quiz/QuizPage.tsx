@@ -4,6 +4,7 @@ import { GameDialog } from "../../components/GameDialog";
 import { objectImage } from "../../data/chapterOne";
 import { quiz } from "../../data/quiz";
 import { usePreferences } from "../../hooks/usePreferences";
+import { showAnswer } from "../../lib/answerFeedback";
 import { asset, cssUrl } from "../../lib/asset";
 import { leaveScene, playRetry, playTone } from "../../lib/scene";
 import { indonesianVoice, onVoicesChanged, speak, stopVoice } from "../../lib/speech";
@@ -33,8 +34,12 @@ export function QuizPage() {
   const question = quiz.questions[index];
   const answeredCount = quiz.questions.length - unanswered(state.answers).length;
   const isLocked = locked.has(question.id);
+  // Jawaban pertama langsung diperiksa (✓ atau ✗) dan tidak bisa diganti. Soal yang keliru diperbaiki setelah melihat hasil.
+  const chosen = state.answers[question.id];
+  const answered = Boolean(chosen);
+  const chosenCorrect = chosen === question.answer;
   // Saat memperbaiki, petunjuk soal yang keliru langsung dibuka.
-  const hintShown = hintsOpen[question.id] ?? (fixing && !isLocked);
+  const hintShown = !answered && (hintsOpen[question.id] ?? fixing);
   const correctCount = state.score === null ? 0 : quiz.questions.length - wrongIndexes(state.answers).length;
 
   useEffect(() => {
@@ -57,9 +62,10 @@ export function QuizPage() {
   }
 
   function answer(optionId: string) {
-    if (isLocked) return;
-    playTone();
+    if (isLocked || answered) return;
     setWarning("");
+    stopVoice();
+    showAnswer(optionId === question.answer);
     update((record) => ({ ...record, quiz: { ...record.quiz, answers: { ...record.quiz.answers, [question.id]: optionId } } }));
   }
 
@@ -116,8 +122,8 @@ export function QuizPage() {
             <p className="mission-eyebrow">Bab 4 · Evaluasi &amp; Refleksi</p>
             <h1 id="quiz-title">Kuis Petualangan</h1>
           </div>
-          <Link className="guide-button quiz-map-link" to="/petualangan" onClick={() => playTone(523, 392)}>
-            ‹ Peta
+          <Link className="guide-button quiz-map-link" to="/petualangan" state={{ daftarIsi: true }} onClick={() => playTone(523, 392)}>
+            ‹ Daftar Isi
           </Link>
         </header>
 
@@ -130,7 +136,7 @@ export function QuizPage() {
             ✓ {locked.size} soal sudah benar dan tersimpan. Perbaiki {quiz.questions.length - locked.size} soal lagi. Petunjuknya sudah dibuka untukmu.
           </p>
         ) : (
-          <p className="quiz-intro">Pilih satu jawaban di setiap soal. Bingung? Tekan <strong>Petunjuk</strong> atau <strong>Dengarkan Soal</strong>.</p>
+          <p className="quiz-intro">Baca soal dengan teliti, lalu pilih satu jawaban. Jawabanmu langsung diperiksa dan tidak bisa diganti. Bingung? Tekan <strong>Petunjuk</strong> dulu.</p>
         )}
 
         <div className="quiz-progress" aria-label={`${answeredCount} dari ${quiz.questions.length} soal dijawab`}>
@@ -181,7 +187,7 @@ export function QuizPage() {
               className="chapter-button small quiz-hint-button"
               aria-expanded={hintShown}
               aria-controls={`hint-${question.id}`}
-              disabled={isLocked}
+              disabled={answered}
               onClick={() => {
                 playTone();
                 setHintsOpen({ ...hintsOpen, [question.id]: !hintShown });
@@ -195,7 +201,7 @@ export function QuizPage() {
               </button>
             ) : null}
           </div>
-          {hintShown && !isLocked ? (
+          {hintShown ? (
             <p className="quiz-hint" id={`hint-${question.id}`} role="note">
               <strong>Petunjuk:</strong> {question.hint}
             </p>
@@ -203,16 +209,16 @@ export function QuizPage() {
 
           <div className={`quiz-options${question.type === "benar-salah" ? " is-true-false" : ""}`} role="radiogroup" aria-label="Pilihan jawaban">
             {question.options.map((option, optionIndex) => {
-              const selected = state.answers[question.id] === option.id;
+              const selected = chosen === option.id;
               return (
                 <button
                   key={option.id}
                   type="button"
                   role="radio"
                   aria-checked={selected}
-                  disabled={isLocked && !selected}
+                  disabled={answered && !selected}
                   className="quiz-option"
-                  data-locked={isLocked && selected ? "" : undefined}
+                  data-result={selected ? (chosenCorrect ? "correct" : "wrong") : undefined}
                   onClick={() => answer(option.id)}
                 >
                   <span className="quiz-letter" aria-hidden="true">
@@ -223,7 +229,15 @@ export function QuizPage() {
               );
             })}
           </div>
-          {isLocked ? <p className="quiz-locked" role="status">✓ Jawabanmu di soal ini sudah benar.</p> : null}
+          {answered ? (
+            <p className={`quiz-locked${chosenCorrect ? "" : " is-wrong"}`} role="status">
+              {isLocked
+                ? "✓ Jawabanmu di soal ini sudah benar."
+                : chosenCorrect
+                  ? "✓ Benar! Lanjut ke soal berikutnya."
+                  : "✗ Belum tepat. Tidak apa-apa, nanti kamu bisa memperbaikinya dengan petunjuk."}
+            </p>
+          ) : null}
         </article>
 
         <p className="quiz-warning" role="alert">{warning}</p>

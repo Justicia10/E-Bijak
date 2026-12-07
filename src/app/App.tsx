@@ -1,5 +1,6 @@
 import { useEffect, type ReactNode } from "react";
 import { Navigate, Route, Routes, useLocation } from "react-router-dom";
+import { AnswerBurst } from "../components/AnswerBurst";
 import { ChapterOnePage } from "../features/chapter-one/ChapterOnePage";
 import { ChapterThreePage } from "../features/chapter-three/ChapterThreePage";
 import { ChapterTwoPage } from "../features/chapter-two/ChapterTwoPage";
@@ -67,6 +68,7 @@ export function App() {
         <Route path="/petualangan/refleksi" element={<RequireStudent><ReflectionPage /></RequireStudent>} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
+      <AnswerBurst />
     </>
   );
 }

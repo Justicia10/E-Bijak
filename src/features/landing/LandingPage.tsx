@@ -93,7 +93,7 @@ export function LandingPage() {
     setError("");
     playTone(659, 880);
     start(nama, kelas);
-    leaveScene(() => navigate("/petualangan"));
+    leaveScene(() => navigate("/petualangan", { state: { daftarIsi: true } }));
   }
 
   return (

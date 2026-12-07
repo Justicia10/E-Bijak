@@ -5,8 +5,9 @@ import { Dialogue } from "../../components/Dialogue";
 import { objectImage } from "../../data/chapterOne";
 import { chapterThree, type Scenario } from "../../data/chapterThree";
 import { sentenceText } from "../../data/chapterTwo";
+import { showAnswer } from "../../lib/answerFeedback";
 import { asset, cssUrl } from "../../lib/asset";
-import { playCelebrate, playRetry, playTone } from "../../lib/scene";
+import { playCelebrate, playTone } from "../../lib/scene";
 import { caseDone, chooseAction, navigateChapterThree, saveReason, scenarioForScene } from "../../state/chapterThreeLogic";
 import { useSession } from "../../state/SessionContext";
 import type { CaseResult, ChapterThreeState } from "../../state/types";
@@ -18,12 +19,15 @@ function Book({ className, children }: { className: string; children: ReactNode 
   return <div className={`storybook-spread ${className}`}>{children}</div>;
 }
 
-/** Gambar benda dalam skenario. Pecahan lampu belum punya ilustrasi, jadi tampil sebagai tanda bahaya. */
+/** Benda yang belum punya ilustrasi tampil sebagai ikon pengganti. */
+const placeholderIcons: Record<string, string> = { lampu: "⚠", bungkus: "🍬" };
+
+/** Gambar benda dalam skenario. */
 function ItemPicture({ itemKey, label }: { itemKey: string; label: string }) {
-  if (itemKey === "lampu") {
+  if (placeholderIcons[itemKey]) {
     return (
       <span className="action-item-warning" aria-hidden="true">
-        ⚠
+        {placeholderIcons[itemKey]}
       </span>
     );
   }
@@ -230,8 +234,7 @@ export function ChapterThreePage() {
                 onChoose={(actionId) => {
                   const next = chooseAction(state, scenario.id, actionId);
                   const action = scenario.actions.find((item) => item.id === actionId);
-                  if (action?.impact === "clean") playTone(659, 880);
-                  else playRetry();
+                  showAnswer(action?.impact === "clean");
                   save(next);
                 }}
                 onReason={(reason) => {

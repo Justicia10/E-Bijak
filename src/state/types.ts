@@ -8,6 +8,8 @@ export interface ChapterOneState {
   attempts: number;
   completed: boolean;
   videoWatched: boolean;
+  /** Jawaban Jeda 1 video pemantik: siapa tersangka sementara penyebab bau. */
+  suspect: string | null;
 }
 
 export interface Verification {
@@ -27,6 +29,8 @@ export interface ChapterTwoState {
   /** Kunci sebab => kunci akibat yang sudah dipasangkan dengan benar. */
   pairs: Record<string, string>;
   completed: boolean;
+  /** Cerita yang dipakai saat progres ini dibuat. Progres cerita lama tidak berlaku untuk cerita baru. */
+  story: string;
 }
 
 export interface CaseResult {
@@ -53,6 +57,8 @@ export interface QuizState {
   attempts: number;
   /** Soal yang sudah dijawab benar pada percobaan sebelumnya; tidak perlu dikerjakan ulang. */
   locked: string[];
+  /** Versi bank soal saat jawaban ini dibuat. */
+  version: number;
 }
 
 export interface ReflectionState {

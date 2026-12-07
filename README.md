@@ -37,7 +37,7 @@ Aplikasi memakai `HashRouter` dan `base: "./"`, jadi alamat seperti `.../#/petua
 | Kode | Layar | Alamat |
 |---|---|---|
 | L-01 | Halaman awal (nama dan kelas) | `#/` |
-| L-02 | Peta petualangan / daftar isi | `#/petualangan` |
+| L-02 | Peta petualangan dan Daftar Isi (terbuka otomatis setelah masuk) | `#/petualangan` |
 | L-03 | Petunjuk, CP-TP-ITP, Profil | `#/info/petunjuk`, `#/info/cp-tp`, `#/info/profil` |
 | L-04 | Bab 1 — Amati & Prediksi | `#/petualangan/misi/amati-prediksi` |
 | L-05 | Bab 2 — Eksplorasi Bacaan | `#/petualangan/misi/eksplorasi-bacaan` |
@@ -64,11 +64,18 @@ Gambar ada di `public/assets/`. Aturan kegiatan (syarat lanjut tahap, skor) ada 
 
 ## Isi yang masih draf
 
-Bagian berikut belum disediakan dalam dokumen rancangan, jadi masih berupa draf yang perlu ditinjau guru atau penyusun:
+Tema bacaan mengikuti video pemantik "Misteri Bau di Belakang Kantin". Cerpen tiga segmen (Bab 2) dan isi infografis
+"Panduan Memilah Sampah 3 Warna" disalin dari lampiran draf pengembangan produk. Video (`public/video/misteri-bau-kantin.mp4`,
+versi terkompresi) dan gambar di `public/assets/kantin/` diambil dari video karya penyusun.
 
-- Teks skenario, pilihan aksi, dan penjelasan Bab 3 (`chapterThree.ts`). Latar skenario sementara memakai ilustrasi yang sudah ada.
+Bagian berikut belum ada di lampiran, jadi masih berupa draf yang perlu ditinjau guru atau penyusun:
+
+- Teks pemantik Bab 1, pilihan tebakan penyebab bau (Jeda 1), dan kata latihan (`chapterOne.ts`).
+- Teks skenario, pilihan aksi, dan penjelasan Bab 3 (`chapterThree.ts`).
 - Sepuluh soal kuis Bab 4 (`quiz.ts`).
 - Daftar kebiasaan dan pilihan jawaban jurnal (`reflection.ts`).
 - Program studi, kampus, dan dosen pembimbing di profil pengembang (`developer.ts`).
-- Video pemantik Bab 1 belum ada, jadi kegiatan pemantik memakai poster.
+- Foto pengembang belum ada. Simpan di `public/assets/developer/foto.jpg`, lalu isi `photo: "assets/developer/foto.jpg"`
+  di `developer.ts`. Selama kosong, profil memakai maskot.
 - Rekaman narasi belum ada, jadi tombol dengar memakai suara bawaan perangkat (bila tersedia).
+- Suara "Yeay" (`public/audio/yeay.mp3`) dibuat dengan suara komputer; boleh diganti rekaman asli dengan nama file yang sama.

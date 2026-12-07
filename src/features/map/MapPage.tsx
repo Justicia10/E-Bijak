@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type CSSProperties } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { gsap } from "gsap";
 import { GameDialog } from "../../components/GameDialog";
 import { EffectsButton, MusicButton, SettingList, SettingsIcon } from "../../components/Settings";
@@ -21,13 +21,25 @@ export function MapPage() {
   const [current, setCurrent] = useState(0);
   const [dialog, setDialog] = useState<"settings" | "how-to" | "exit" | null>(null);
   const [guideOpen, setGuideOpen] = useState(false);
+  const location = useLocation();
+  // Daftar Isi terbuka otomatis setelah masuk dari halaman awal atau dari tombol Daftar Isi di setiap bab.
+  const [tocOpen, setTocOpen] = useState(() => Boolean((location.state as { daftarIsi?: boolean } | null)?.daftarIsi));
   const status = missionStatus(student);
   const completed = Object.values(status).filter(Boolean).length;
   const recommended = missions.find((mission) => !status[mission.slug]) ?? missions[0];
 
   useEffect(() => {
     document.title = "Peta Petualangan | E-BIJAK";
-  }, []);
+    // Hapus penanda supaya Daftar Isi tidak terbuka lagi saat halaman dimuat ulang.
+    if ((location.state as { daftarIsi?: boolean } | null)?.daftarIsi) navigate(".", { replace: true, state: null });
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const started: Record<string, boolean> = {
+    "amati-prediksi": (student?.chapterOne.unlockedScene ?? 1) > 1,
+    "eksplorasi-bacaan": (student?.chapterTwo.unlockedScene ?? 1) > 1,
+    "pilih-aksimu": (student?.chapterThree.unlockedScene ?? 1) > 1,
+    "evaluasi-refleksi": Object.keys(student?.quiz.answers ?? {}).length > 0,
+  };
 
 
   // Animasi dunia: daun, kilau air, awan, kupu-kupu, dan tim penjelajah.
@@ -267,6 +279,9 @@ export function MapPage() {
         </aside>
 
         <nav className="map-shortcuts" aria-label="Informasi">
+          <button type="button" className="guide-button map-toc-button" aria-haspopup="dialog" onClick={() => { playTone(); setTocOpen(true); }}>
+            <span aria-hidden="true">▦</span> Daftar Isi
+          </button>
           <Link className="guide-button" to="/info/petunjuk" onClick={go("/info/petunjuk")}>Petunjuk</Link>
           <Link className="guide-button" to="/info/cp-tp" onClick={go("/info/cp-tp")}>CP &amp; TP</Link>
           <Link className="guide-button" to="/info/profil" onClick={go("/info/profil")}>Profil</Link>
@@ -275,6 +290,53 @@ export function MapPage() {
           </Link>
         </nav>
       </main>
+
+      <GameDialog open={tocOpen} onClose={() => setTocOpen(false)} className="game-dialog toc-dialog" labelledBy="toc-title" describedBy="toc-intro">
+        <header className="toc-head">
+          <p className="toc-mission">Petualangan Membaca: Misteri Bau di Belakang Kantin</p>
+          <h2 id="toc-title">Daftar Isi</h2>
+          <p id="toc-intro">
+            Halo, {name}! Pilih bab yang ingin kamu pelajari, atau mulai dari Bab 1 untuk mengikuti petualangan secara berurutan.
+          </p>
+        </header>
+        <ol className="toc-grid">
+          {missions.map((mission) => {
+            const done = status[mission.slug];
+            const label = done ? "Selesai" : started[mission.slug] ? "Sedang dikerjakan" : "Belum mulai";
+            return (
+              <li key={mission.slug}>
+                <Link
+                  className={`toc-card ${mission.color}`}
+                  data-status={done ? "done" : started[mission.slug] ? "started" : "new"}
+                  to={missionPath(mission.slug)}
+                  onClick={go(missionPath(mission.slug))}
+                >
+                  <span className="toc-icon" aria-hidden="true">{mission.icon}</span>
+                  <span className="toc-text">
+                    <small>{mission.chapter}</small>
+                    <strong>{mission.tocTitle}</strong>
+                    <span>{mission.summary}</span>
+                  </span>
+                  <span className="toc-badge">{done ? "✓ " : ""}{label}</span>
+                </Link>
+              </li>
+            );
+          })}
+        </ol>
+        <footer className="toc-foot">
+          <nav className="toc-links" aria-label="Informasi">
+            <Link to="/info/petunjuk" onClick={go("/info/petunjuk")}>Petunjuk</Link>
+            <Link to="/info/cp-tp" onClick={go("/info/cp-tp")}>CP, TP, &amp; ITP</Link>
+            <Link to="/info/profil" onClick={go("/info/profil")}>Profil</Link>
+          </nav>
+          <div className="toc-actions">
+            <button type="button" className="game-button neutral" onClick={() => setTocOpen(false)}>Lihat Peta</button>
+            <Link className="game-button" to={missionPath(recommended.slug)} onClick={go(missionPath(recommended.slug))} autoFocus>
+              {completed === 0 ? "Mulai dari Bab 1" : `Lanjut ke ${recommended.chapter}`} <span aria-hidden="true">›</span>
+            </Link>
+          </div>
+        </footer>
+      </GameDialog>
 
       <GameDialog open={dialog === "settings"} onClose={() => setDialog((value) => (value === "settings" ? null : value))} labelledBy="settings-title">
         <h2 id="settings-title">Pengaturan</h2>

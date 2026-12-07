@@ -1,11 +1,13 @@
 import type { CharacterId, ContentStatus } from "../types";
 
 // Bab 2 — Eksplorasi Isi Bacaan (DRTA: Reading & Prove).
-// Isi dipindahkan apa adanya dari config/chapter2.php versi Laravel. Bacaan masih berstatus draf.
+// Cerpen, kunci stabilo, pasangan sebab-akibat, dan infografis diambil dari Lampiran dokumen rancangan produk.
 
 export interface StorySegment {
   title: string;
-  art: "story-start" | "story-end";
+  /** Gambar bagian cerita (alamat di folder public). */
+  art: string;
+  artAlt: string;
   checkpoint?: string;
   /** Rekaman narasi bagian ini, bila sudah tersedia. */
   audio?: string;
@@ -15,48 +17,98 @@ export interface StorySegment {
 
 export type EvidenceKind = "explicit" | "implicit";
 
+// Naskah cerpen diambil apa adanya dari Lampiran dokumen rancangan produk ("Naskah Cerpen Bertahap 3 Segmen"),
+// lalu dipecah per kalimat supaya bisa ditandai dengan Stabilo Digital. Gambar diambil dari video pemantik.
 const segments: Record<number, StorySegment> = {
   1: {
-    title: "Temuan di Taman",
-    art: "story-start",
-    checkpoint: "Setelah menemukan jenis sampah yang berbeda, apa yang menurutmu akan dilakukan Maira dan Raka?",
+    title: "Terungkapnya Biang Bau",
+    art: "assets/kantin/pak-joko.webp",
+    artAlt: "Sari, Raka, dan seorang teman berbicara dengan Pak Joko yang memegang sapu di belakang kantin.",
+    checkpoint:
+      "Penyebab bau sudah terungkap! Sekarang, Sari dan Raka melihat ada baterai bekas dan pecahan lampu di tumpukan sampah itu. Menurutmu, bagaimana cara mereka membereskannya sebelum wali murid datang besok?",
     paragraphs: {
-      p1: { p1a: "Pagi itu, Maira dan Raka menyapu taman sekolah.", p1b: "Mereka melihat daun kering di dekat bangku." },
-      p2: { p2a: "“Daun ini termasuk sampah organik,” kata Maira.", p2b: "Raka menunjuk botol plastik. “Kalau ini anorganik,” ujarnya.", p2c: "Botol itu bisa dibawa ke tempat daur ulang." },
-      p3: { p3a: "Di bawah bangku, Maira melihat baterai bekas.", p3b: "Ia meminta bantuan Bu Guru dan membiarkan baterai itu di tempatnya." },
+      p1: {
+        p1a: "“Pak Joko, kami sudah menemukan penyebab baunya!” seru Raka penuh semangat setelah berbisik kepada Sari.",
+        p1b: "Pak Joko yang sedang memegang sapu lidi menoleh keheranan.",
+      },
+      p2: {
+        p2a: "Sari pun menjelaskan bahwa jejak kaki kecil di tanah memang milik kucing yang sempat mengais karung sampah, tetapi bukan itu sumber bau menyengatnya.",
+        p2b: "Bau busuk muncul karena sisa makanan dan kulit pisang di dalam tong besar membusuk lalu bercampur dengan botol plastik.",
+        p2c: "Sampah basah yang tertutup rapat itu tidak mendapat udara, sehingga menghasilkan gas berbau tajam dan mengundang kerumunan lalat.",
+      },
+      p3: {
+        p3a: "Pak Joko mengangguk sambil melirik ke pojok halaman.",
+        p3b: "“Truk pengangkut sampah memang terlambat datang sejak Jumat, Nak.",
+        p3c: "Sementara itu, tiga tong sampah warna-warni di pojok jarang dipakai karena label tulisannya sudah pudar dan berdebu, akibatnya murid-murid bingung harus membuang sampah ke mana.”",
+      },
     },
   },
   2: {
-    title: "Petunjuk dari Bu Guru",
-    art: "story-end",
-    checkpoint: "Apa perubahan yang menurutmu bisa mereka lihat jika memilah sampah setiap hari?",
+    title: "Aksi Pemilahan yang Aman",
+    art: "assets/kantin/tumpukan-sampah.webp",
+    artAlt: "Tumpukan sampah bercampur: kulit pisang, botol plastik, baterai bekas, dan lampu neon.",
+    checkpoint:
+      "Sampah sudah dipilah ke dalam tiga tong. Agar warga sekolah tidak salah membuang sampah lagi di kemudian hari, apa langkah terakhir yang akan dilakukan Sari dan Raka?",
     paragraphs: {
-      p4: { p4a: "Bu Guru menjelaskan bahwa baterai bekas perlu ditangani orang dewasa.", p4b: "Maira dan Raka memilah daun serta botol ke tempat yang sesuai." },
-      p5: { p5a: "Daun kering diolah menjadi kompos yang membantu tanaman tumbuh.", p5b: "Raka mengingat pesan Bu Guru bahwa botol plastik yang menyumbat saluran membuat air sulit mengalir." },
-      p6: { p6a: "Mereka mengajak teman-temannya memilah sampah saat piket.", p6b: "Setelah sampah dipilah dan dibuang ke tempatnya, taman tampak lebih bersih." },
+      p4: {
+        p4a: "“Kalau begitu, ayo kita lakukan pemilahan sekarang juga sebelum kunjungan wali murid besok pagi!” ajak Sari.",
+        p4b: "Sebelum mulai bekerja, Raka mengingatkan agar tidak ada yang menyentuh tumpukan sampah dengan tangan kosong.",
+        p4c: "Mereka meminta bantuan Pak Joko mengambil sarung tangan karet tebal, penjepit sampah, sapu, dan pengki dari gudang.",
+      },
+      p5: {
+        p5a: "Dengan hati-hati, mereka memisahkan sampah berdasarkan jenisnya.",
+        p5b: "Sisa makanan dan kulit pisang dimasukkan ke tong hijau sebagai sampah organik agar dapat diolah menjadi pupuk kompos.",
+        p5c: "Botol minuman dan kemasan plastik bersih dikumpulkan ke tong kuning sebagai sampah anorganik yang siap didaur ulang.",
+        p5d: "Sementara itu, baterai bekas dan pecahan lampu neon dipungut memakai penjepit lalu dimasukkan ke tong merah khusus limbah B3 agar zat kimianya tidak menyebabkan pencemaran tanah.",
+      },
     },
   },
   3: {
-    title: "Kebiasaan Baru",
-    art: "story-end",
+    title: "Wajah Baru Belakang Kantin",
+    art: "assets/chapter-1/storybook/02-poster.webp",
+    artAlt: "Tiga tong sampah hijau, kuning, dan merah yang bersih dengan tanda panduan di atasnya.",
     paragraphs: {
-      p7: { p7a: "Pada pekan berikutnya, teman-teman Maira dan Raka tetap memilah sampah saat piket.", p7b: "Mereka merawat tanaman bersama di taman yang lebih bersih." },
+      p6: {
+        p6a: "Setelah seluruh sampah masuk ke tong yang tepat, pekerjaan mereka belum selesai.",
+        p6b: "Sari dan Raka mencuci permukaan luar ketiga tong sampah hingga bersih dari debu.",
+        p6c: "Mereka lalu membuat poster panduan bergambar dengan tulisan besar dan instruksi yang jelas, kemudian menempelkannya tepat di atas masing-masing tong.",
+      },
+      p7: {
+        p7a: "Keesokan paginya, saat para wali murid mulai berdatangan dan suasana sekolah menjadi ramai, area belakang kantin tampak bersih, rapi, dan udaranya kembali segar.",
+        p7b: "Pengelolaan sampah yang tertib membuat SD Harapan siap menyambut tamu dengan bangga.",
+      },
     },
   },
 };
 
-/** Jumlah bagian cerita yang dipakai (2 atau 3). Versi Laravel memakai 2 bagian. */
-const segmentCount = 2;
+const segmentCount = 3;
+
+export interface InfographicBin {
+  speaker: CharacterId;
+  color: "hijau" | "kuning" | "merah";
+  title: string;
+  kind: string;
+  /** Ciri utama. */
+  trait: string;
+  examples: string;
+  /** Dampak dan penanganan. */
+  handling: string;
+  /** Gambar contoh benda (kunci di assets/chapter-1/objects/). */
+  pictures: string[];
+  warning?: string;
+}
 
 export const chapterTwo = {
   status: "draft" as ContentStatus,
   title: "Bab 2 — Eksplorasi Isi Bacaan (Tersurat & Tersirat)",
-  readingTitle: "Petunjuk di Taman Sekolah",
+  readingTitle: "Misteri Bau di Belakang Kantin",
+  /** Penanda cerita. Ganti bila naskah cerpen diganti, supaya progres lama tidak tercampur. */
+  storyId: "misteri-bau-kantin",
   segmentCount,
   stages: [
     "Selamat Datang di Perpustakaan",
-    "Baca Cerita — Bagian 1",
-    "Baca Cerita — Lanjutan",
+    "Baca Cerita — Segmen 1",
+    "Baca Cerita — Segmen 2 & 3",
     "Jelajahi Infografis",
     "Cek & Buktikan Prediksimu",
     "Detektif Bacaan — Stabilo Digital",
@@ -68,24 +120,65 @@ export const chapterTwo = {
   segments: Object.fromEntries(
     Object.entries(segments).filter(([number]) => Number(number) <= segmentCount),
   ) as Record<number, StorySegment>,
+  /** Infografis "Panduan Memilah Sampah 3 Warna", sesuai tabel spesifikasi pada Lampiran dokumen rancangan. */
+  infographicTitle: "Panduan Memilah Sampah 3 Warna",
   infographic: [
-    { speaker: "sigani", title: "Organik", examples: "Daun kering, kulit pisang, dan sisa makanan.", message: "Bahan ini dapat terurai. Daun kering dapat diolah menjadi kompos." },
-    { speaker: "sianor", title: "Anorganik", examples: "Botol plastik dan kaleng.", message: "Pisahkan sesuai petunjuk sekolah agar bahan yang sesuai bisa didaur ulang." },
-    { speaker: "sibertri", title: "B3", examples: "Baterai bekas.", message: "Jangan ditangani sendiri. Beri tahu guru atau orang dewasa tepercaya." },
-  ] as { speaker: CharacterId; title: string; examples: string; message: string }[],
+    {
+      speaker: "sigani",
+      color: "hijau",
+      title: "Tong Hijau",
+      kind: "Sampah Organik",
+      trait: "Berasal dari makhluk hidup; mudah membusuk secara alami.",
+      examples: "Sisa nasi/makanan, kulit pisang, daun kering, potongan sayuran.",
+      handling: "Cepat membusuk dan berbau tajam jika tertutup tanpa udara; dapat diolah menjadi pupuk kompos.",
+      pictures: ["nasi", "pisang", "daun"],
+    },
+    {
+      speaker: "sianor",
+      color: "kuning",
+      title: "Tong Kuning",
+      kind: "Sampah Anorganik",
+      trait: "Benda buatan pabrik; sangat sulit terurai di tanah.",
+      examples: "Botol plastik minuman, gelas kemasan, kaleng, kardus/kertas bersih.",
+      handling: "Membutuhkan waktu puluhan hingga ratusan tahun untuk terurai; dipisahkan untuk didaur ulang.",
+      pictures: ["botol", "kaleng"],
+    },
+    {
+      speaker: "sibertri",
+      color: "merah",
+      title: "Tong Merah",
+      kind: "Sampah B3 (Bahan Berbahaya & Beracun)",
+      trait: "Mengandung zat kimia beracun atau berisiko melukai tubuh.",
+      examples: "Baterai bekas, pecahan lampu neon, kaleng obat nyamuk, limbah elektronik.",
+      handling: "Gunakan penjepit/sarung tangan agar tidak melukai tangan dan mencemari tanah.",
+      pictures: ["baterai"],
+      warning: "Jangan disentuh dengan tangan kosong!",
+    },
+  ] as InfographicBin[],
   evidence: {
-    explicit: { label: "Informasi Tersurat", prompt: "Apa yang ditemukan Maira di bawah bangku? Stabilo kalimat yang langsung menyatakan temuannya.", valid: ["p3a"], hint: "Baca paragraf 3. Cari kalimat yang menyebut temuan Maira." },
-    implicit: { label: "Informasi Tersirat", prompt: "Maira dan Raka peduli pada lingkungan. Stabilo satu kalimat yang mendukung kesimpulan itu.", valid: ["p4b", "p6a"], hint: "Baca paragraf 4 atau 6. Cari tindakan mereka yang menunjukkan kepedulian." },
+    explicit: {
+      label: "Informasi Tersurat",
+      prompt: "Stabilo biru satu kalimat yang langsung menyebutkan penyebab bau, alasan tong jarang dipakai, atau tong tempat sampah dimasukkan.",
+      valid: ["p2b", "p3c", "p5b", "p5c", "p5d"],
+      hint: "Baca paragraf 2, 3, atau 5. Cari kalimat yang memakai kata “karena” atau menyebut tong hijau, kuning, dan merah.",
+    },
+    implicit: {
+      label: "Informasi Tersirat",
+      prompt: "Sari dan Raka teliti menjaga keselamatan dan peduli pada warga sekolah. Stabilo oranye satu kalimat yang menunjukkan sikap itu.",
+      valid: ["p4b", "p4c", "p6c"],
+      hint: "Baca paragraf 4 atau 6. Cari tindakan untuk melindungi tangan, atau cara membantu warga sekolah agar tidak salah membuang sampah.",
+    },
   } as Record<EvidenceKind, { label: string; prompt: string; valid: string[]; hint: string }>,
+  // Pasangan kartu sebab-akibat sesuai Lampiran dokumen rancangan.
   pairs: {
-    sort: { cause: "Sampah dipilah dan dibuang ke tempatnya.", effect: "Taman menjadi lebih bersih.", paragraph: "6", symbol: "♻" },
-    compost: { cause: "Daun kering diolah menjadi kompos.", effect: "Tanaman terbantu untuk tumbuh.", paragraph: "5", symbol: "❧" },
-    drain: { cause: "Botol plastik menyumbat saluran.", effect: "Air sulit mengalir.", paragraph: "5", symbol: "≈" },
+    bau: { cause: "Sisa makanan membusuk di dalam karung tertutup tanpa udara.", effect: "Muncul gas berbau tajam yang mengundang kerumunan lalat.", paragraph: "2", symbol: "≋" },
+    label: { cause: "Label tulisan pada tiga tong warna sudah pudar dan berdebu.", effect: "Murid-murid bingung harus membuang sampah ke tong yang mana.", paragraph: "3", symbol: "?" },
+    b3: { cause: "Baterai bekas dan pecahan lampu dipisahkan ke dalam tong merah.", effect: "Zat kimia berbahaya tidak mencemari tanah di lingkungan sekolah.", paragraph: "5", symbol: "⚠" },
   } as Record<string, { cause: string; effect: string; paragraph: string; symbol: string }>,
   welcome: [
     { speaker: "bijak", text: "Halo, Sahabat BIJAK! Selamat datang di perpustakaan petualangan!" },
-    { speaker: "bijak", text: "Masih ingat tebakanmu di Bab 1? Mari baca cerita dan cari kalimat yang bisa menjadi buktinya." },
-    { speaker: "bijak", text: "Perhatikan tiap bagian dengan teliti. Kamu boleh mengubah pendapat setelah menemukan petunjuk baru." },
+    { speaker: "bijak", text: "Masih ingat tebakanmu di Bab 1 tentang bau di belakang kantin? Ayo baca cerpen “Misteri Bau di Belakang Kantin” untuk membuktikannya." },
+    { speaker: "bijak", text: "Cerpennya ada tiga segmen. Di akhir segmen 1 dan 2, tulis dulu tebakanmu tentang apa yang terjadi berikutnya." },
   ] as { speaker: CharacterId; text: string }[],
 };
 

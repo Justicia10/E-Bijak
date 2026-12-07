@@ -5,6 +5,11 @@
 export const developer = {
   name: "Iis Dahlia",
   role: "Pengembang Bahan Ajar E-BIJAK",
+  /**
+   * Foto asli pengembang. Simpan file di public/assets/developer/ (misalnya foto.jpg), lalu isi
+   * "assets/developer/foto.jpg". Selama kosong, profil memakai gambar maskot BIJAK.
+   */
+  photo: null as string | null,
   program: "",
   institution: "",
   supervisors: [] as string[],

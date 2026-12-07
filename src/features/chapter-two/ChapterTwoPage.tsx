@@ -4,6 +4,8 @@ import { ChapterFrame } from "../../components/ChapterFrame";
 import { Dialogue } from "../../components/Dialogue";
 import { GameDialog } from "../../components/GameDialog";
 import { chapterTwo, type EvidenceKind } from "../../data/chapterTwo";
+import { chapterOne } from "../../data/chapterOne";
+import { showAnswer } from "../../lib/answerFeedback";
 import { asset, cssUrl } from "../../lib/asset";
 import { motionEnabled, playCelebrate, playTone } from "../../lib/scene";
 import {
@@ -26,17 +28,35 @@ const art = (folder: string, file: string) => `assets/chapter-2/${folder}/${file
 const worldUrl = (scene: number) => cssUrl(art("environment", `${chapterTwo.worlds[scene - 1]}.webp`));
 const pairKeys = Object.keys(chapterTwo.pairs);
 const kinds = Object.keys(chapterTwo.evidence) as EvidenceKind[];
-const infographicLines: DialogueLine[] = chapterTwo.infographic.map((item) => ({ speaker: item.speaker, text: item.message }));
+const infographicLines: DialogueLine[] = chapterTwo.infographic.map((item) => ({
+  speaker: item.speaker,
+  text: `${item.title} untuk ${item.kind.toLowerCase()}. ${item.handling}${item.warning ? ` ${item.warning}` : ""}`,
+}));
 const allSegments = Object.values(chapterTwo.segments);
 
-function InfographicLabels() {
+/** Isi infografis "Panduan Memilah Sampah 3 Warna". Versi lengkap tampil saat infografis diperbesar. */
+function InfographicLabels({ full = false }: { full?: boolean }) {
   return (
-    <div className="library-infographic-labels">
+    <div className={`library-infographic-labels${full ? " is-full" : ""}`}>
+      {full ? <p className="infographic-poster-title">{chapterTwo.infographicTitle}</p> : null}
       {chapterTwo.infographic.map((item) => (
-        <section key={item.title}>
-          <h3>{item.title}</h3>
-          <p>{item.examples}</p>
-          <p>{item.message}</p>
+        <section key={item.title} data-bin={item.color}>
+          <h3>
+            {item.title}
+            <small>{item.kind}</small>
+          </h3>
+          {full ? (
+            <p>
+              <strong>Ciri:</strong> {item.trait}
+            </p>
+          ) : null}
+          <p>
+            <strong>Contoh:</strong> {item.examples}
+          </p>
+          <p>
+            <strong>{full ? "Dampak & penanganan:" : "Penanganan:"}</strong> {item.handling}
+          </p>
+          {item.warning ? <p className="infographic-warning">⚠ {item.warning}</p> : null}
         </section>
       ))}
     </div>
@@ -57,6 +77,7 @@ export function ChapterTwoPage() {
   const { student, update } = useSession();
   const state = student!.chapterTwo;
   const prediction = student!.chapterOne.prediction;
+  const suspectLabel = chapterOne.video.suspects.find((item) => item.id === student!.chapterOne.suspect)?.label ?? null;
   const [segmentNumber, setSegmentNumber] = useState(() => Math.max(2, ...Object.keys(state.checkpoints).map(Number).filter((n) => n < chapterTwo.segmentCount).map((n) => n + 1)));
   const [toast, setToast] = useState<{ message: string; correct: boolean } | null>(null);
   const [reminder, setReminder] = useState<string | null>(null);
@@ -136,7 +157,7 @@ export function ChapterTwoPage() {
       notify(result.correct ? "Bukti tepat!" : "Coba kalimat lain", result.correct);
       setSentenceFeedback({ [sentence]: result.correct ? "correct" : "retry" });
       window.setTimeout(() => setSentenceFeedback({}), 650);
-      if (result.correct) playTone(659, 880);
+      showAnswer(result.correct);
     }
   }
 
@@ -156,10 +177,8 @@ export function ChapterTwoPage() {
         { duration: 220 },
       );
     }
-    if (result.correct) {
-      setSelectedCause(null);
-      playTone(659, 880);
-    }
+    showAnswer(result.correct);
+    if (result.correct) setSelectedCause(null);
   }
 
   // Seret kartu sebab ke kartu akibat (selain cara pilih lalu ketuk).
@@ -240,7 +259,7 @@ export function ChapterTwoPage() {
             const number = scene === 2 ? 1 : segmentNumber;
             return (
               <div className="library-layout">
-                <Dialogue lines={[{ speaker: "bijak", text: "Baca pelan-pelan. Perhatikan tindakan Maira dan Raka, lalu cari petunjuk untuk tebakanmu." }]} aboveFrame active={context.active} />
+                <Dialogue lines={[{ speaker: "bijak", text: "Baca pelan-pelan. Perhatikan tindakan Sari dan Raka, lalu cari petunjuk untuk tebakanmu." }]} aboveFrame active={context.active} />
                 <div className="library-book-stack">
                   <StoryPage
                     key={number}
@@ -282,6 +301,7 @@ export function ChapterTwoPage() {
                     <div>
                       <h3 className="chapter-visually-hidden">Tebakan Awalku</h3>
                       <blockquote data-original-prediction="">{prediction ?? "Tebakan dari Bab 1 belum tersedia."}</blockquote>
+                      {suspectLabel ? <p className="caption">Tersangka sementaramu di video: <strong>{suspectLabel}</strong></p> : null}
                     </div>
                     {prediction ? null : (
                       <div>
@@ -467,7 +487,7 @@ export function ChapterTwoPage() {
         className="game-dialog chapter-dialog library-viewer"
         labelledBy="library-infographic-title"
       >
-        <h2 id="library-infographic-title">Infografis Pilah Sampah</h2>
+        <h2 id="library-infographic-title">{chapterTwo.infographicTitle}</h2>
         <div className="chapter-actions library-viewer-controls">
           <button className="chapter-button small" type="button" aria-label="Perkecil" onClick={() => showZoom(zoom - 0.25)}>−</button>
           <button className="chapter-button small" type="button" aria-label="Perbesar" onClick={() => showZoom(zoom + 0.25)}>+</button>
@@ -493,7 +513,7 @@ export function ChapterTwoPage() {
         >
           <div data-infographic-canvas="" style={{ width: `${Math.round(zoom * 100)}%` }}>
             <img src={asset(art("infographic", "sorting.webp"))} alt="Contoh sampah organik, anorganik, dan B3" draggable={false} />
-            <InfographicLabels />
+            <InfographicLabels full />
           </div>
         </div>
       </GameDialog>

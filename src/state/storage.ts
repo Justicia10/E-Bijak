@@ -1,3 +1,5 @@
+import { chapterTwo } from "../data/chapterTwo";
+import { quiz } from "../data/quiz";
 import type { PersistedState, StudentRecord } from "./types";
 
 // Semua progres disimpan di localStorage browser ini saja. Tidak ada data yang dikirim ke server.
@@ -20,7 +22,7 @@ export function newStudent(nama: string, kelas: string, now = new Date().toISOSt
     kelas: kelas.trim().replace(/\s+/g, " "),
     createdAt: now,
     updatedAt: now,
-    chapterOne: { scene: 1, unlockedScene: 1, prediction: null, matches: [], attempts: 0, completed: false, videoWatched: false },
+    chapterOne: { scene: 1, unlockedScene: 1, prediction: null, matches: [], attempts: 0, completed: false, videoWatched: false, suspect: null },
     chapterTwo: {
       scene: 1,
       unlockedScene: 1,
@@ -31,9 +33,10 @@ export function newStudent(nama: string, kelas: string, now = new Date().toISOSt
       highlights: {},
       pairs: {},
       completed: false,
+      story: chapterTwo.storyId,
     },
     chapterThree: { scene: 1, unlockedScene: 1, cases: {}, completed: false },
-    quiz: { answers: {}, score: null, bestScore: null, attempts: 0, locked: [] },
+    quiz: { answers: {}, score: null, bestScore: null, attempts: 0, locked: [], version: quiz.version },
     reflection: { habits: [], drta: null, drtaNote: "", promises: ["", "", ""], savedAt: null },
   };
 }
@@ -52,9 +55,10 @@ function repairStudent(value: unknown): StudentRecord | null {
     ...base,
     updatedAt: typeof value.updatedAt === "string" ? value.updatedAt : base.updatedAt,
     chapterOne: merge(base.chapterOne, value.chapterOne),
-    chapterTwo: merge(base.chapterTwo, value.chapterTwo),
+    // Progres Bab 2 dan kuis dari cerita/soal versi lama dimulai ulang, karena kalimat dan kuncinya sudah berbeda.
+    chapterTwo: isRecord(value.chapterTwo) && value.chapterTwo.story === chapterTwo.storyId ? merge(base.chapterTwo, value.chapterTwo) : base.chapterTwo,
     chapterThree: merge(base.chapterThree, value.chapterThree),
-    quiz: merge(base.quiz, value.quiz),
+    quiz: isRecord(value.quiz) && value.quiz.version === quiz.version ? merge(base.quiz, value.quiz) : base.quiz,
     reflection: merge(base.reflection, value.reflection),
   };
 }

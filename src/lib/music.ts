@@ -7,8 +7,9 @@ import { audioContext, preferences } from "./scene";
 const TEMPO = 66;
 const BEAT = 60 / TEMPO;
 const BAR = BEAT * 4;
-const VOLUME = 0.32;
-const DUCKED = 0.32;
+const VOLUME = 0.4;
+/** Saat suara pemandu berbicara musik dikecilkan menjadi seperlimanya, supaya kata-katanya jelas. */
+const DUCKED = 0.2;
 
 /** Nada MIDI → frekuensi. */
 const hz = (midi: number) => 440 * 2 ** ((midi - 69) / 12);

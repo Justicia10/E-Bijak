@@ -173,11 +173,11 @@ export function ChapterFrame(props: ChapterFrameProps) {
     }
   }
 
-  const leave = (to: string) => (event: React.MouseEvent) => {
+  const leave = (to: string, state?: unknown) => (event: React.MouseEvent) => {
     event.preventDefault();
     stopVoice();
     playTone(659, 880);
-    leaveScene(() => navigate(to));
+    leaveScene(() => navigate(to, { state }));
   };
 
   const bijak = characters.bijak;
@@ -190,8 +190,8 @@ export function ChapterFrame(props: ChapterFrameProps) {
       style={style}
     >
       <header className="chapter-hud">
-        <Link className="chapter-button chapter-map" to="/petualangan" onClick={leave("/petualangan")}>
-          <span aria-hidden="true">‹</span> Peta Petualangan
+        <Link className="chapter-button chapter-map" to="/petualangan" state={{ daftarIsi: true }} onClick={leave("/petualangan", { daftarIsi: true })}>
+          <span aria-hidden="true">‹</span> Daftar Isi
         </Link>
         <div className="chapter-heading">
           <p>{eyebrow}</p>

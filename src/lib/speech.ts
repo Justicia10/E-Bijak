@@ -59,6 +59,7 @@ export function speak(phrase: string, options: SpeakOptions = {}): boolean {
   utterance.voice = voice;
   utterance.lang = voice.lang;
   utterance.rate = options.rate ?? 1;
+  utterance.volume = 1;
   utterance.addEventListener("end", () => {
     if (spoken !== utterance) return;
     duckMusic(false);

@@ -1,8 +1,9 @@
 import type { CharacterId, ContentStatus } from "../types";
 
 // Bab 3 — Aplikasi Nilai Lingkungan, "Pilih Aksimu!" (DRTA: Thinking).
-// DRAF: rancangan produk menyebut tiga skenario (sampah kantin, baterai bekas di rumah, daun dan sisa makanan di taman),
-// tetapi teks skenario, pilihan aksi, dan penjelasannya belum disediakan penyusun. Teks di bawah adalah draf untuk ditinjau.
+// DRAF: storyboard L-06 menetapkan tiga skenario (kantin: sisa nasi, kulit pisang, botol plastik; rumah: baterai jam dinding
+// dan lampu neon putus; taman: daun kering dan bungkus jajan plastik), tetapi kalimat, pilihan aksi, dan penjelasannya
+// belum disediakan penyusun. Teks di bawah adalah draf yang dikaitkan dengan cerpen Bab 2, untuk ditinjau.
 // Latar memakai ilustrasi yang sudah ada karena ilustrasi khusus tiap skenario belum tersedia.
 
 export interface ActionOption {
@@ -21,7 +22,7 @@ export interface Scenario {
   title: string;
   place: string;
   background: string;
-  /** Benda yang tampak dalam skenario (kunci gambar di assets/chapter-1/objects/ atau "lampu"). */
+  /** Benda yang tampak dalam skenario (kunci gambar di assets/chapter-1/objects/, atau "lampu"/"bungkus" yang belum punya gambar). */
   items: { key: string; label: string }[];
   situation: string;
   question: string;
@@ -44,136 +45,135 @@ export const chapterThree = {
     "assets/chapter-1/storybook/08-finish.webp",
   ],
   welcome: [
-    { speaker: "bijak", text: "Halo, Sahabat BIJAK! Di misi ini kamu akan memilih aksi untuk tiga masalah sampah di sekolah dan di rumah." },
-    { speaker: "bijak", text: "Ingat kembali bukti dari cerita Maira dan Raka di Bab 2. Pikirkan dampak tiap aksi sebelum memilih." },
+    { speaker: "bijak", text: "Halo, Sahabat BIJAK! Di misi ini kamu akan memilih aksi untuk tiga masalah sampah: di kantin sekolah, di rumah, dan di taman sekolah." },
+    { speaker: "bijak", text: "Ingat kembali cerpen “Misteri Bau di Belakang Kantin” dan infografis tong hijau, kuning, dan merah di Bab 2." },
     { speaker: "bijak", text: "Setelah memilih, lihat dampaknya, lalu tuliskan alasanmu. Ayo mulai!" },
   ] as { speaker: CharacterId; text: string }[],
   scenarios: [
     {
       id: "kantin",
       title: "Sampah di Kantin Sekolah",
-      place: "Sekolah",
-      background: "assets/chapter-1/environment/gazebo.webp",
+      place: "Kantin Sekolah",
+      background: "assets/kantin/belakang-kantin.webp",
       items: [
-        { key: "botol", label: "Botol plastik" },
+        { key: "nasi", label: "Sisa nasi" },
         { key: "pisang", label: "Kulit pisang" },
-        { key: "lampu", label: "Pecahan lampu" },
+        { key: "botol", label: "Botol plastik" },
       ],
-      situation: "Di kantin sekolah ada botol plastik, kulit pisang, dan pecahan lampu.",
-      question: "Aksi memilah mana yang paling tepat kamu lakukan?",
+      situation: "Setelah jam istirahat, sisa nasi, kulit pisang, dan botol plastik bercampur di dekat kantin.",
+      question: "Aksi memilah mana yang paling tepat?",
       guide: "sianor",
       actions: [
         {
           id: "pilah",
-          label: "Kulit pisang ke tempat sampah organik, botol ke anorganik, lalu beri tahu guru tentang pecahan lampu.",
+          label: "Sisa nasi dan kulit pisang ke tong hijau, botol plastik ke tong kuning.",
           impact: "clean",
-          explanation: "Tepat! Sampah terpilah sesuai jenisnya dan pecahan lampu ditangani orang dewasa. Seperti Maira, kamu meminta bantuan untuk benda yang berbahaya.",
+          explanation: "Tepat! Sampah organik bisa diolah menjadi kompos dan botol plastik bisa didaur ulang. Sampah tidak membusuk bercampur, jadi kantin tidak berbau.",
           objects: [],
         },
         {
           id: "campur",
-          label: "Masukkan semua sampah ke satu tempat sampah supaya cepat.",
+          label: "Masukkan semuanya ke satu karung, lalu ikat rapat-rapat.",
           impact: "polluted",
-          explanation: "Sampah yang tercampur sulit didaur ulang dan pecahan lampu bisa melukai petugas kebersihan. Coba pilih aksi lain.",
-          objects: ["botol", "pisang"],
+          explanation: "Sampah basah yang tertutup rapat tanpa udara akan membusuk, berbau tajam, dan mengundang lalat, seperti di cerita. Coba pilih aksi lain.",
+          objects: ["nasi", "pisang", "botol"],
         },
         {
-          id: "pungut",
-          label: "Pungut pecahan lampu dengan tangan, lalu buang bersama botol.",
+          id: "merah",
+          label: "Masukkan semuanya ke tong merah karena tong itu masih kosong.",
           impact: "polluted",
-          explanation: "Pecahan lampu termasuk benda berbahaya. Jangan menyentuhnya sendiri. Coba pilih aksi lain.",
-          objects: ["botol"],
+          explanation: "Tong merah khusus untuk sampah B3, seperti baterai bekas dan pecahan lampu. Sisa makanan dan botol bukan sampah B3. Coba pilih aksi lain.",
+          objects: ["nasi", "botol"],
         },
       ],
-      evidence: ["p2c", "p3b"],
+      evidence: ["p2b", "p5b", "p5c"],
       reasons: [
-        "Di cerita, botol plastik bisa dibawa ke tempat daur ulang, jadi botol perlu dipisahkan.",
-        "Maira meminta bantuan Bu Guru untuk benda berbahaya, jadi aku memberi tahu guru.",
+        "Di cerita, sisa makanan yang bercampur dengan botol plastik membusuk dan menimbulkan bau busuk.",
+        "Sisa makanan masuk tong hijau agar jadi kompos, botol masuk tong kuning agar didaur ulang.",
       ],
     },
     {
-      id: "baterai",
-      title: "Baterai Bekas di Rumah",
+      id: "rumah",
+      title: "Baterai dan Lampu Neon di Rumah",
       place: "Rumah",
       background: "assets/chapter-1/environment/sampul.webp",
       items: [
-        { key: "baterai", label: "Baterai bekas" },
-        { key: "nasi", label: "Sisa makanan" },
+        { key: "baterai", label: "Baterai jam dinding" },
+        { key: "lampu", label: "Lampu neon putus" },
       ],
-      situation: "Mainan adikmu rusak. Di meja ada baterai bekas dari mainan itu dan sisa makanan di piring.",
-      question: "Apa yang sebaiknya kamu lakukan dengan baterai bekas itu?",
+      situation: "Jam dinding di rumah mati karena baterainya habis. Lampu neon di dapur juga putus.",
+      question: "Apa yang sebaiknya kamu lakukan dengan baterai bekas dan lampu neon itu?",
       guide: "sibertri",
       actions: [
         {
-          id: "simpan",
-          label: "Simpan baterai di wadah tertutup, jauhkan dari adik, lalu minta orang tua menyerahkannya ke tempat pengumpulan B3.",
+          id: "b3",
+          label: "Minta bantuan orang tua, simpan keduanya di wadah tertutup bertanda B3, lalu serahkan ke tempat pengumpulan B3.",
           impact: "clean",
-          explanation: "Tepat! Baterai bekas termasuk sampah B3 dan perlu ditangani orang dewasa, seperti pesan Bu Guru di cerita.",
+          explanation: "Tepat! Baterai bekas dan lampu neon termasuk sampah B3. Seperti Sari dan Raka yang memakai sarung tangan dan penjepit, kamu menjaga tangan tetap aman dan tanah tidak tercemar.",
           objects: [],
         },
         {
           id: "dapur",
-          label: "Buang baterai ke tempat sampah dapur bersama sisa makanan.",
+          label: "Buang baterai dan lampu ke tempat sampah dapur bersama sisa makanan.",
           impact: "polluted",
-          explanation: "Baterai yang tercampur sampah lain bisa mencemari tanah dan air. Coba pilih aksi lain.",
+          explanation: "Zat kimia dari baterai dan lampu neon bisa mencemari tanah. Coba pilih aksi lain.",
           objects: ["baterai", "nasi"],
         },
         {
-          id: "kubur",
-          label: "Kubur baterai di halaman supaya tidak terlihat.",
+          id: "tangan",
+          label: "Ambil lampu yang pecah dengan tangan kosong supaya cepat selesai.",
           impact: "polluted",
-          explanation: "Bahan berbahaya di dalam baterai bisa meresap ke tanah. Coba pilih aksi lain.",
+          explanation: "Pecahan lampu bisa melukai tangan. Di cerita, Raka mengingatkan agar tidak menyentuh sampah dengan tangan kosong. Coba pilih aksi lain.",
           objects: ["baterai"],
         },
       ],
-      evidence: ["p4a"],
+      evidence: ["p4b", "p5d"],
       reasons: [
-        "Bu Guru menjelaskan bahwa baterai bekas perlu ditangani orang dewasa.",
-        "Baterai bekas termasuk sampah B3 yang berbahaya dan beracun.",
+        "Di cerita, baterai bekas dan pecahan lampu dimasukkan ke tong merah agar zat kimianya tidak mencemari tanah.",
+        "Raka mengingatkan agar tidak menyentuh sampah dengan tangan kosong, jadi aku meminta bantuan dan memakai pelindung.",
       ],
     },
     {
       id: "taman",
-      title: "Daun dan Sisa Makanan di Taman",
-      place: "Sekolah",
+      title: "Daun Kering dan Bungkus Jajan di Taman",
+      place: "Taman Sekolah",
       background: "assets/chapter-1/environment/garden-storybook.webp",
       items: [
         { key: "daun", label: "Daun kering" },
-        { key: "nasi", label: "Sisa makanan" },
-        { key: "pisang", label: "Kulit pisang" },
+        { key: "bungkus", label: "Bungkus jajan plastik" },
       ],
-      situation: "Setelah jam istirahat, taman sekolah penuh daun kering, kulit pisang, dan sisa makanan.",
+      situation: "Pagi ini, taman sekolah penuh guguran daun kering dan bungkus jajan plastik.",
       question: "Aksi mana yang paling baik untuk taman sekolahmu?",
       guide: "sigani",
       actions: [
         {
-          id: "kompos",
-          label: "Kumpulkan daun dan sisa makanan, lalu olah menjadi kompos untuk tanaman di taman.",
+          id: "pilah",
+          label: "Daun kering ke tong hijau untuk dijadikan kompos, bungkus jajan plastik ke tong kuning.",
           impact: "clean",
-          explanation: "Tepat! Sampah organik dapat terurai dan kompos membantu tanaman tumbuh, sama seperti di cerita.",
+          explanation: "Tepat! Daun kering adalah sampah organik yang bisa menjadi kompos, dan plastik dipisahkan agar bisa didaur ulang. Taman jadi bersih dan rapi.",
           objects: [],
         },
         {
           id: "bakar",
-          label: "Bakar tumpukan daun dan sisa makanan.",
+          label: "Kumpulkan semuanya, lalu bakar di pojok taman.",
           impact: "polluted",
-          explanation: "Asap pembakaran mengotori udara dan mengganggu pernapasan. Coba pilih aksi lain.",
+          explanation: "Asap dari pembakaran plastik mengotori udara dan mengganggu pernapasan. Coba pilih aksi lain.",
           objects: ["daun"],
         },
         {
           id: "biarkan",
-          label: "Biarkan saja karena nanti akan hilang sendiri.",
+          label: "Biarkan saja, nanti juga hilang sendiri.",
           impact: "polluted",
-          explanation: "Sampah yang dibiarkan berserakan membuat taman kotor dan mengundang lalat. Coba pilih aksi lain.",
-          objects: ["daun", "pisang", "nasi"],
+          explanation: "Plastik sangat sulit terurai, bisa puluhan sampai ratusan tahun. Taman tetap kotor. Coba pilih aksi lain.",
+          objects: ["daun"],
         },
       ],
-      evidence: ["p5a", "p6b"],
+      evidence: ["p5b", "p5c", "p6c"],
       reasons: [
-        "Di cerita, daun kering diolah menjadi kompos yang membantu tanaman tumbuh.",
-        "Setelah sampah dipilah dan dibuang ke tempatnya, taman tampak lebih bersih.",
+        "Di cerita, sampah organik masuk tong hijau agar dapat diolah menjadi pupuk kompos.",
+        "Plastik masuk tong kuning agar bisa didaur ulang, karena plastik sulit terurai di tanah.",
       ],
     },
   ] as Scenario[],
-  finish: "Kamu sudah memilih aksi terbaik untuk tiga masalah sampah dan menjelaskan alasannya dengan bukti dari bacaan.",
+  finish: "Kamu sudah memilih aksi terbaik untuk tiga masalah sampah dan menjelaskan alasannya dengan bukti dari cerpen dan infografis.",
 };

@@ -292,8 +292,12 @@ html { font-size: clamp(16px, calc(0.5vw + 0.55vh + 5px), 19px); }
 .quiz-hint { margin: 0 0 12px; padding: 10px 14px; border-radius: 14px; border: 2px dashed #e0a73a; background: #fff3cf; font-size: .95rem; line-height: 1.45; }
 .quiz-hint strong { color: #8a5a12; }
 .quiz-option:disabled { opacity: .45; cursor: default; transform: none; }
-.quiz-option[data-locked] { background: linear-gradient(#dcf0c8, #b9dd9a); border-color: #4f8f43; box-shadow: 0 3px #3e7535; cursor: default; transform: none; }
+.quiz-option[data-result="correct"] { background: linear-gradient(#dcf0c8, #b9dd9a); border-color: #4f8f43; box-shadow: 0 3px #3e7535; cursor: default; transform: none; }
 .quiz-locked { margin: 10px 0 0; color: #2f7a3c; font-weight: 800; }
+.quiz-locked.is-wrong { color: #a33d2f; }
+.quiz-option[data-result="wrong"] { background: linear-gradient(#fde0da, #f3b8ad); border-color: #b9574b; box-shadow: 0 3px #8f3b31; cursor: default; transform: none; }
+.quiz-option[data-result] .quiz-letter { background: #fff; color: #28583d; }
+.quiz-option[data-result="wrong"] .quiz-letter { color: #a33d2f; }
 .quiz-dots button[data-locked] { background: #2f7a3c; border-color: #2f7a3c; color: #fff; }
 .quiz-restart { margin: 8px 0 0; text-align: center; }
 .quiz-text-button { border: 0; background: none; color: #6b5a33; font: inherit; font-size: .85rem; font-weight: 700; text-decoration: underline; cursor: pointer; }
@@ -302,3 +306,115 @@ html { font-size: clamp(16px, calc(0.5vw + 0.55vh + 5px), 19px); }
 /* Tombol musik latar. */
 .landing-page .nav-button.music { padding: 0; }
 .music-button[aria-pressed="false"] { opacity: .7; }
+
+/* Pop-up jawaban: ✓ Yeay! atau ✗ Tetot! di tengah layar. */
+.answer-burst { position: fixed; inset: 0; z-index: 1000; display: grid; place-content: center; justify-items: center; gap: 6px; pointer-events: none; animation: answer-burst 1.2s ease-out both; }
+.answer-burst-mark { display: grid; place-items: center; width: clamp(110px, 18vmin, 170px); aspect-ratio: 1; border-radius: 50%; border: 6px solid #fff; color: #fff; font: 900 clamp(4rem, 11vmin, 6.5rem)/1 system-ui, sans-serif; box-shadow: 0 10px 30px #0004; }
+.answer-burst strong { padding: 4px 18px; border-radius: 999px; background: #fff; font: 800 clamp(1.4rem, 3.6vmin, 2rem)/1.2 var(--heading, system-ui), sans-serif; box-shadow: 0 6px 18px #0003; }
+.answer-burst.is-correct .answer-burst-mark { background: #2f8a45; }
+.answer-burst.is-correct strong { color: #2f7a3c; }
+.answer-burst.is-wrong .answer-burst-mark { background: #c8473a; }
+.answer-burst.is-wrong strong { color: #b23a2e; }
+@keyframes answer-burst {
+  0% { opacity: 0; transform: scale(.5); }
+  14% { opacity: 1; transform: scale(1.08); }
+  24% { transform: scale(1); }
+  78% { opacity: 1; transform: scale(1); }
+  100% { opacity: 0; transform: scale(.94); }
+}
+.answer-burst.is-wrong { animation-name: answer-burst-wrong; }
+@keyframes answer-burst-wrong {
+  0% { opacity: 0; transform: scale(.6); }
+  12% { opacity: 1; transform: scale(1) translateX(0); }
+  18% { transform: translateX(-10px); }
+  24% { transform: translateX(10px); }
+  30% { transform: translateX(-6px); }
+  36% { transform: translateX(0); }
+  78% { opacity: 1; }
+  100% { opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .answer-burst, .answer-burst.is-wrong { animation: answer-burst-fade 1.2s linear both; }
+  @keyframes answer-burst-fade { 0%, 80% { opacity: 1; } 100% { opacity: 0; } }
+}
+
+/* Bab 2: infografis "Panduan Memilah Sampah 3 Warna". */
+.library-infographic-labels section[data-bin] { border-top: 6px solid var(--bin); }
+.library-infographic-labels section[data-bin="hijau"] { --bin: #3f8a46; }
+.library-infographic-labels section[data-bin="kuning"] { --bin: #e0b13a; }
+.library-infographic-labels section[data-bin="merah"] { --bin: #c4483b; }
+.library-infographic-labels h3 { display: grid; gap: 1px; }
+.library-infographic-labels h3 small { font-size: .78rem; font-weight: 800; color: #5b4a2c; }
+.library-infographic-labels p strong { color: #3a2d18; }
+.infographic-warning { padding: 4px 8px; border-radius: 8px; background: #fde3df; color: #9b2f24 !important; font-weight: 800; }
+.library-infographic-labels.is-full { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.infographic-poster-title { grid-column: 1 / -1; margin: 0; text-align: center; color: #28583d; font: 700 clamp(1.1rem, 3.4cqw, 2.6rem)/1.2 var(--heading, system-ui), sans-serif !important; }
+
+/* Bab 1: video pemantik dengan Jeda 1 (tersangka) dan Jeda 2 (sampul cerita). */
+.starter-video { position: relative; }
+.starter-video video { background: #1d2a20 !important; object-fit: contain !important; }
+.starter-pause { position: absolute; inset: 0; display: grid; align-content: center; justify-items: center; gap: 12px; padding: clamp(10px, 3vw, 28px); border-radius: 6px; background: #163322e6; color: #fff; text-align: center; }
+.starter-pause h3 { margin: 0; max-width: 34ch; color: #fff; font: 700 clamp(1.05rem, 2.2vw, 1.6rem)/1.25 var(--heading, system-ui), sans-serif; }
+.starter-pause p { margin: 0; color: #fff; }
+.starter-pause-tag { padding: 2px 12px; border-radius: 999px; background: #f3cb6b; color: #3a2d18 !important; font-size: .8rem; font-weight: 800; }
+.starter-suspects { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; width: min(100%, 640px); }
+.starter-suspect { display: grid; justify-items: center; gap: 4px; min-height: 92px; padding: 10px 6px; border: 2px solid #fff8e5; border-radius: 16px; background: #fff8e5; color: #3a2d18; font: inherit; font-size: .92rem; font-weight: 800; cursor: pointer; box-shadow: 0 4px #c3aa82; transition: transform .15s; }
+.starter-suspect span { font-size: 2rem; line-height: 1; }
+.starter-suspect:hover, .starter-suspect:focus-visible { transform: translateY(-3px); background: #ffe69d; }
+.starter-cover { grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); align-items: center; text-align: left; justify-items: start; }
+.starter-cover img { width: 100%; border-radius: 10px; border: 3px solid #fff8e5; }
+.starter-cover > div { display: grid; gap: 8px; justify-items: start; }
+.starter-video-error { margin: 8px 0 0; font-weight: 700; }
+.prediction-suspect { margin: 6px 0; }
+@media (max-width: 620px) {
+  .starter-suspects { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .starter-suspect { min-height: 64px; }
+  .starter-suspect span { font-size: 1.5rem; }
+  .starter-cover { grid-template-columns: 1fr; }
+  .starter-cover img { display: none; }
+}
+.storybook-garden .storybook-poster .starter-video::after { display: none; }
+.starter-pause { z-index: 2; overflow: auto; }
+
+/* Daftar Isi Interaktif (L-02): muncul setelah masuk, berisi 4 kartu bab. */
+.game-dialog.toc-dialog { max-width: 760px; width: calc(100% - 24px); overflow: auto; }
+.toc-head { text-align: center; }
+.toc-head h2 { margin-bottom: 6px; }
+.toc-mission { display: inline-block; margin: 0 0 6px; padding: 3px 14px; border-radius: 999px; background: #28583d; color: #fff8e5; font-size: .82rem !important; font-weight: 800; line-height: 1.4 !important; }
+.toc-head p:last-child { margin: 0 auto 12px; max-width: 52ch; }
+.toc-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 0; padding: 0; list-style: none; }
+.toc-card { display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-rows: auto auto; gap: 4px 12px; height: 100%; padding: 12px 14px; border: 2px solid #d7bd89; border-radius: 18px; background: #fffaf0; color: #3a2d18; text-decoration: none; box-shadow: 0 3px #c3aa82; transition: transform .15s, box-shadow .15s; }
+.toc-card:hover, .toc-card:focus-visible { transform: translateY(-3px); box-shadow: 0 6px #c3aa82; }
+.toc-card.daun { border-color: #8dbb6c; }
+.toc-card.langit { border-color: #7fb5d8; }
+.toc-card.jingga { border-color: #e7a35b; }
+.toc-card.ungu { border-color: #b59ad6; }
+.toc-icon { grid-row: 1 / 3; display: grid; place-items: center; width: 54px; height: 54px; border-radius: 16px; background: #f4e6b8; font-size: 1.8rem; }
+.toc-text { display: grid; gap: 1px; }
+.toc-text small { color: #6b5a33; font-size: .78rem; font-weight: 800; }
+.toc-text strong { color: #28583d; font: 700 1.05rem/1.2 var(--heading, system-ui), sans-serif; }
+.toc-text span { font-size: .85rem; line-height: 1.35; }
+.toc-badge { justify-self: start; padding: 2px 10px; border-radius: 999px; background: #ece3cf; color: #5b4a2c; font-size: .76rem; font-weight: 800; }
+.toc-card[data-status="started"] .toc-badge { background: #ffe69d; color: #6b4a12; }
+.toc-card[data-status="done"] .toc-badge { background: #2f7a3c; color: #fff; }
+.toc-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-top: 14px; }
+.toc-links { display: flex; flex-wrap: wrap; gap: 6px 14px; }
+.toc-links a { color: #28583d; font-size: .88rem; font-weight: 800; }
+.toc-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.toc-actions .game-button { width: auto; margin: 0; text-decoration: none; }
+.map-toc-button { gap: 6px; }
+@media (max-width: 620px) {
+  .toc-grid { grid-template-columns: 1fr; }
+  .toc-icon { width: 44px; height: 44px; font-size: 1.4rem; }
+  .toc-foot { justify-content: center; }
+}
+.info-profile-photo { aspect-ratio: 3 / 4; object-fit: cover; border-radius: 18px; border: 4px solid #fff8e5; box-shadow: 0 4px 14px #0003; }
+
+/* Bab 2: cerpen panjang. Gambar dibuat 16:9 (dari video) dan kotak tebakan dipindah ke halaman kiri
+   supaya halaman tidak perlu diperkecil dan tulisannya tetap besar. */
+@media (min-width: 921px) {
+  .chapter-two .library-book .library-story-art { aspect-ratio: 16 / 9; max-height: min(30dvh, 300px); }
+}
+.chapter-two .library-checkpoint textarea { background: #fffdf6; border: 2px solid #b99a66; border-radius: 10px; min-height: 64px; }
+.chapter-two .library-checkpoint textarea:focus-visible { outline: 3px solid #e9a52c; outline-offset: 1px; }
+.chapter-two .library-passage p { line-height: 1.5; }

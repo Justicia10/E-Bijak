@@ -25,6 +25,24 @@ describe("penyimpanan lokal", () => {
     expect(state.students["siti|5a"].quiz).toEqual(newStudent("Siti", "5A").quiz);
   });
 
+  it("progres Bab 2 dan kuis dari cerita lama dimulai ulang", () => {
+    const raw = JSON.stringify({
+      schemaVersion: SCHEMA_VERSION,
+      activeId: "siti|5a",
+      students: {
+        "siti|5a": {
+          nama: "Siti",
+          kelas: "5A",
+          chapterTwo: { scene: 8, completed: true, highlights: { explicit: "p3a" }, pairs: { sort: "sort" } },
+          quiz: { answers: { q1: "a" }, score: 80, bestScore: 80, attempts: 1 },
+        },
+      },
+    });
+    const student = parseState(raw).students["siti|5a"];
+    expect(student.chapterTwo).toEqual(newStudent("Siti", "5A").chapterTwo);
+    expect(student.quiz).toEqual(newStudent("Siti", "5A").quiz);
+  });
+
   it("memakai satu kunci dengan namespace", () => {
     expect(STORAGE_KEY).toMatch(/^ebijak:/);
   });

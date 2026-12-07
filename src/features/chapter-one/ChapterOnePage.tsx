@@ -5,6 +5,7 @@ import { Dialogue } from "../../components/Dialogue";
 import { GameDialog } from "../../components/GameDialog";
 import { characters } from "../../data/characters";
 import { chapterOne, matchingKeys, matchingWords, objectImage, type GlossaryEntry, type ReadingSegment } from "../../data/chapterOne";
+import { showAnswer } from "../../lib/answerFeedback";
 import { asset, cssUrl } from "../../lib/asset";
 import { motionEnabled, playCelebrate, playTone } from "../../lib/scene";
 import { pronounce } from "../../lib/speech";
@@ -12,6 +13,7 @@ import { matchPicture, navigateChapterOne, predict } from "../../state/chapterOn
 import { useSession } from "../../state/SessionContext";
 import type { DialogueLine } from "../../types";
 import { ReadingControls } from "./ReadingControls";
+import { StarterVideo } from "./StarterVideo";
 
 const storybook = (file: string) => `assets/chapter-1/storybook/${file}`;
 const worldUrl = (scene: number) => cssUrl(storybook(`${chapterOne.worlds[scene - 1]}.webp`));
@@ -74,7 +76,7 @@ export function ChapterOnePage() {
   const state = student!.chapterOne;
   const [glossaryKey, setGlossaryKey] = useState<string | null>(null);
   const [posterDialog, setPosterDialog] = useState(false);
-  const [posterOpened, setPosterOpened] = useState(false);
+  const [videoUnavailable, setVideoUnavailable] = useState(false);
   const [readingConfirmed, setReadingConfirmed] = useState(false);
   const [glossaryOpened, setGlossaryOpened] = useState(false);
   const [practiceStatus, setPracticeStatus] = useState("");
@@ -131,7 +133,7 @@ export function ChapterOnePage() {
         if (scene === 4 && !state.prediction) return "Isi dan simpan tebakanmu dulu.";
         if (scene === 8 && !state.completed && state.matches.length !== matchingKeys.length) return "Pasangkan semua kata dan gambar dulu.";
         if (scene > state.unlockedScene) {
-          if (scene === 3 && !chapterOne.video.source && !posterOpened) return "Tekan tombol putar di tengah dan amati poster pemantik dulu.";
+          if (scene === 3 && !state.suspect && chapterOne.video.source && !videoUnavailable) return "Putar videonya sampai jeda pertama, lalu pilih tersangkamu dulu.";
           if (scene === 6 && !readingConfirmed) return "Baca cerita, lalu centang “Saya sudah selesai membaca”.";
           if (scene === 7 && !glossaryOpened) return "Buka minimal satu kartu glosarium dan lihat artinya dulu.";
         }
@@ -142,7 +144,7 @@ export function ChapterOnePage() {
       update((record) => ({ ...record, chapterOne: result.state }));
       return null;
     },
-    [state, posterOpened, readingConfirmed, glossaryOpened, update],
+    [state, videoUnavailable, readingConfirmed, glossaryOpened, update],
   );
 
   function savePrediction(event: FormEvent) {
@@ -182,11 +184,12 @@ export function ChapterOnePage() {
       let message = complete ? chapterOne.feedback.complete : chapterOne.feedback.correct;
       if (word === "b3") message += ` ${chapterOne.feedback.safety}`;
       respond(word, message, true);
-      playTone(659, 880);
+      showAnswer(true);
       if (motionEnabled()) gsap.fromTo(element, { scale: 0.94 }, { scale: 1, duration: 0.32, ease: "back.out(2)", clearProps: "transform" });
     } else {
       const entry = chapterOne.glossary[word];
       respond(word, chapterOne.feedback.retry, false);
+      showAnswer(false);
       pronounce({ audio: entry.audio, phrase: entry.say ?? entry.word });
       if (motionEnabled()) gsap.fromTo(element, { x: -4 }, { x: 0, ease: "elastic.out(1, 0.4)", duration: 0.35, clearProps: "transform" });
     }
@@ -222,6 +225,7 @@ export function ChapterOnePage() {
   } as CSSProperties;
 
   const entry = glossaryKey ? chapterOne.glossary[glossaryKey] : null;
+  const suspectLabel = chapterOne.video.suspects.find((item) => item.id === state.suspect)?.label ?? null;
 
   return (
     <ChapterFrame
@@ -244,7 +248,7 @@ export function ChapterOnePage() {
                   <Dialogue lines={chapterOne.dialogue.opening} stage aboveFrame pose={storybook("bijak-story.png")} index={context.lineIndex} onIndexChange={context.setLineIndex} active={context.active} />
                 </div>
                 <figure className="storybook-opening-art">
-                  <img src={asset(storybook("opening-story.webp"))} alt="Maira dan Raka duduk bersama di paviliun taman sekolah." width={840} height={1050} />
+                  <img src={asset(storybook("opening-story.webp"))} alt="Dua murid duduk bersama di paviliun taman sekolah." width={840} height={1050} />
                 </figure>
               </Book>
             );
@@ -252,34 +256,19 @@ export function ChapterOnePage() {
             return (
               <Book className="poster-layout storybook-poster">
                 <div className="scene-card video-card">
-                  <div className="intro-media">
-                    {chapterOne.video.source ? (
-                      <video controls playsInline preload="metadata" poster={asset(chapterOne.video.poster)} aria-label="Video Pemantik" onEnded={() => update((record) => ({ ...record, chapterOne: { ...record.chapterOne, videoWatched: true } }))}>
-                        <source src={asset(chapterOne.video.source)} type="video/mp4" />
-                        {chapterOne.video.captions ? <track kind="captions" src={asset(chapterOne.video.captions)} srcLang="id" label="Bahasa Indonesia" default /> : null}
-                      </video>
-                    ) : (
-                      <>
-                        <img src={asset(chapterOne.video.poster)} alt={chapterOne.video.alt} width={1280} height={720} loading="lazy" />
-                        <button
-                          type="button"
-                          className="intro-play"
-                          aria-haspopup="dialog"
-                          aria-label="Buka poster pemantik"
-                          onClick={() => {
-                            setPosterOpened(true);
-                            setPosterDialog(true);
-                            playTone();
-                          }}
-                        >
-                          <span aria-hidden="true">▶</span>
-                        </button>
-                      </>
-                    )}
-                  </div>
+                  <StarterVideo
+                    suspect={state.suspect}
+                    onSuspect={(id) => update((record) => ({ ...record, chapterOne: { ...record.chapterOne, suspect: id } }))}
+                    onEnded={() => update((record) => ({ ...record, chapterOne: { ...record.chapterOne, videoWatched: true } }))}
+                    onUnavailable={() => setVideoUnavailable(true)}
+                  />
                 </div>
                 <div className="storybook-poster-notes">
-                  <p className="caption">Video sedang disiapkan. Tekan tombol di tengah untuk membuka poster pemantik.</p>
+                  <p className="caption" role="status">
+                    {suspectLabel
+                      ? `Tersangka sementaramu: ${suspectLabel}. ${state.videoWatched ? "Kamu sudah menonton sampai selesai." : "Tonton sampai selesai, lalu lanjut ke tahap berikutnya."}`
+                      : "Tekan ▶ untuk memutar video. Video akan berhenti di jeda pertama untuk menanyakan tebakanmu."}
+                  </p>
                 </div>
               </Book>
             );
@@ -291,8 +280,9 @@ export function ChapterOnePage() {
                     <figcaption>{chapterOne.reading.title}</figcaption>
                     <span className="chapter-visually-hidden">{chapterOne.reading.coverAlt}</span>
                   </figure>
+                  {suspectLabel ? <p className="caption prediction-suspect">Tersangka sementaramu di video: <strong>{suspectLabel}</strong></p> : null}
                   <button type="button" className="chapter-button small" aria-haspopup="dialog" onClick={() => setPosterDialog(true)}>
-                    Lihat Poster Pemantik
+                    Lihat Petunjuk dari Video
                   </button>
                 </div>
                 <div className="prediction-details">
@@ -500,7 +490,7 @@ export function ChapterOnePage() {
                       {state.matches.length} dari {matchingKeys.length} gambar berhasil dipasangkan.
                     </p>
                     <p className="caption">
-                      {state.videoWatched ? "Video pemantik sudah ditonton sampai selesai." : chapterOne.video.source ? "Misi selesai. Video pemantik masih bisa ditonton di tahap 2." : "Kegiatan pemantik menggunakan poster."}
+                      {state.videoWatched ? "Video pemantik sudah ditonton sampai selesai." : "Misi selesai. Video pemantik masih bisa ditonton di tahap 2."}
                     </p>
                   </div>
                 </div>
@@ -515,10 +505,10 @@ export function ChapterOnePage() {
       </div>
 
       <GameDialog open={posterDialog} onClose={() => setPosterDialog(false)} className="game-dialog chapter-dialog poster-dialog" labelledBy="prediction-poster-title">
-        <h2 id="prediction-poster-title">Poster Pemantik</h2>
-        <img src={asset(chapterOne.video.poster)} alt={chapterOne.video.alt} loading="lazy" />
+        <h2 id="prediction-poster-title">Petunjuk dari Video</h2>
+        <img src={asset(chapterOne.video.clue)} alt={chapterOne.video.clueAlt} loading="lazy" />
         <form method="dialog">
-          <button className="chapter-button">Tutup Poster</button>
+          <button className="chapter-button">Tutup</button>
         </form>
       </GameDialog>
 
