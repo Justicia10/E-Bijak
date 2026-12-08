@@ -9,7 +9,7 @@ export const developer = {
    * Foto asli pengembang. Simpan file di public/assets/developer/ (misalnya foto.jpg), lalu isi
    * "assets/developer/foto.jpg". Selama kosong, profil memakai gambar maskot BIJAK.
    */
-  photo: null as string | null,
+  photo: "assets/developer/foto.jpg" as string | null,
   program: "",
   institution: "",
   supervisors: [] as string[],
