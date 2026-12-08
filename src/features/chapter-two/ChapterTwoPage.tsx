@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, 
 import { Link } from "react-router-dom";
 import { ChapterFrame } from "../../components/ChapterFrame";
 import { Dialogue } from "../../components/Dialogue";
+import { OpeningGuide } from "../../components/OpeningGuide";
 import { GameDialog } from "../../components/GameDialog";
 import { chapterTwo, type EvidenceKind } from "../../data/chapterTwo";
 import { chapterOne } from "../../data/chapterOne";
@@ -247,7 +248,7 @@ export function ChapterTwoPage() {
             return (
               <div className="storybook-spread storybook-opening library-welcome">
                 <div className="storybook-opening-guide">
-                  <Dialogue lines={chapterTwo.welcome} stage aboveFrame index={context.lineIndex} onIndexChange={context.setLineIndex} active={context.active} />
+                  <OpeningGuide lines={chapterTwo.welcome} index={context.lineIndex} />
                 </div>
                 <figure className="storybook-opening-art">
                   <img src={asset(art("environment", "reading-nook.webp"))} alt="Sudut baca dengan rak buku dan cahaya dari jendela." />
@@ -444,7 +445,7 @@ export function ChapterTwoPage() {
               <div className="storybook-spread finish-layout storybook-finish">
                 <div className="finish-results library-finish library-spread">
                   <div className="library-finish-medal">
-                    {state.completed ? <img className="finish-badge" src={asset(art("achievements", "badge.png"))} alt="" /> : null}
+                    <img className={`finish-badge${state.completed ? "" : " is-locked"}`} src={asset(art("achievements", "badge.png"))} alt="" />
                   </div>
                   <div className="finish-copy">
                     <h3>{state.completed ? "Lencana Detektif Bacaan" : "Hampir Selesai"}</h3>

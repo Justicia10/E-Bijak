@@ -83,6 +83,11 @@ export function StoryPage({ number, answer, readingComplete, onSave, onBack }: S
         </header>
         <img className="library-story-art" src={asset(segment.art)} alt={segment.artAlt} />
         {segment.audio ? <audio controls preload="none" aria-label="Narasi bagian cerita" src={asset(segment.audio)} /> : null}
+      </div>
+      <div className="library-page">
+        <div className="library-passage">
+          <Paragraphs segments={[segment]} />
+        </div>
         {isFinal ? null : (
           <form className="library-checkpoint" onSubmit={submit}>
             <label>
@@ -95,11 +100,6 @@ export function StoryPage({ number, answer, readingComplete, onSave, onBack }: S
             </div>
           </form>
         )}
-      </div>
-      <div className="library-page">
-        <div className="library-passage">
-          <Paragraphs segments={[segment]} />
-        </div>
         <div className="chapter-actions library-segment-nav">
           {onBack && number >= 3 ? (
             <button type="button" className="chapter-button small" onClick={onBack}>‹ Bagian Sebelumnya</button>

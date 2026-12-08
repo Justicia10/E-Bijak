@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, 
 import { gsap } from "gsap";
 import { ChapterFrame } from "../../components/ChapterFrame";
 import { Dialogue } from "../../components/Dialogue";
+import { OpeningGuide } from "../../components/OpeningGuide";
 import { GameDialog } from "../../components/GameDialog";
 import { characters } from "../../data/characters";
 import { chapterOne, matchingKeys, matchingWords, objectImage, type GlossaryEntry, type ReadingSegment } from "../../data/chapterOne";
@@ -245,7 +246,7 @@ export function ChapterOnePage() {
             return (
               <Book className="storybook-opening">
                 <div className="storybook-opening-guide">
-                  <Dialogue lines={chapterOne.dialogue.opening} stage aboveFrame pose={storybook("bijak-story.png")} index={context.lineIndex} onIndexChange={context.setLineIndex} active={context.active} />
+                  <OpeningGuide lines={chapterOne.dialogue.opening} pose={storybook("bijak-story.png")} index={context.lineIndex} />
                 </div>
                 <figure className="storybook-opening-art">
                   <img src={asset(storybook("opening-story.webp"))} alt="Dua murid duduk bersama di paviliun taman sekolah." width={840} height={1050} />
@@ -263,11 +264,26 @@ export function ChapterOnePage() {
                     onUnavailable={() => setVideoUnavailable(true)}
                   />
                 </div>
-                <div className="storybook-poster-notes">
+                <div className="storybook-poster-notes video-steps">
+                  <h3>Langkahmu</h3>
+                  <ol>
+                    <li data-done={suspectLabel || state.videoWatched ? "" : undefined}>
+                      <span aria-hidden="true">1</span>
+                      Tekan ▶ untuk menonton video.
+                    </li>
+                    <li data-done={suspectLabel ? "" : undefined}>
+                      <span aria-hidden="true">2</span>
+                      Video berhenti sebentar. Pilih tersangka penyebab bau.
+                    </li>
+                    <li data-done={state.videoWatched ? "" : undefined}>
+                      <span aria-hidden="true">3</span>
+                      Tonton sampai habis, lalu tekan Selanjutnya.
+                    </li>
+                  </ol>
                   <p className="caption" role="status">
                     {suspectLabel
-                      ? `Tersangka sementaramu: ${suspectLabel}. ${state.videoWatched ? "Kamu sudah menonton sampai selesai." : "Tonton sampai selesai, lalu lanjut ke tahap berikutnya."}`
-                      : "Tekan ▶ untuk memutar video. Video akan berhenti di jeda pertama untuk menanyakan tebakanmu."}
+                      ? `Tersangka sementaramu: ${suspectLabel}.${state.videoWatched ? " Kamu sudah menonton sampai selesai." : ""}`
+                      : "Belum ada tebakan tersangka."}
                   </p>
                 </div>
               </Book>
@@ -367,10 +383,9 @@ export function ChapterOnePage() {
                     </div>
                   </div>
                 </article>
-                <div className="reading-sidebar">
-                  <Dialogue lines={chapterOne.dialogue.reading} aboveFrame active={context.active} />
-                </div>
-                <div className="scene-card pronunciation">
+                <aside className="reading-aside">
+                  <OpeningGuide className="is-compact" lines={chapterOne.dialogue.reading} index={0} />
+                  <div className="scene-card pronunciation">
                   <h3>Dengar dan Tirukan</h3>
                   <p>Ketuk satu kata, dengarkan, lalu tirukan. Perhatikan suku kata yang dipisahkan tanda hubung.</p>
                   <div className="pronunciation-groups">
@@ -395,7 +410,8 @@ export function ChapterOnePage() {
                     ))}
                   </div>
                   <p className="caption" aria-live="polite">{practiceStatus}</p>
-                </div>
+                  </div>
+                </aside>
               </div>
             );
           case 6:

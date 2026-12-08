@@ -40,8 +40,8 @@ export const chapterThree = {
   worlds: [
     "assets/adventure/environment/peta-sekolah.webp",
     "assets/chapter-1/environment/gazebo.webp",
-    "assets/chapter-1/environment/sampul.webp",
-    "assets/chapter-1/environment/garden-storybook.webp",
+    "assets/chapter-1/storybook/04-sibertri.webp",
+    "assets/chapter-1/storybook/04-sigani.webp",
     "assets/chapter-1/storybook/08-finish.webp",
   ],
   welcome: [
@@ -96,7 +96,7 @@ export const chapterThree = {
       id: "rumah",
       title: "Baterai dan Lampu Neon di Rumah",
       place: "Rumah",
-      background: "assets/chapter-1/environment/sampul.webp",
+      background: "assets/chapter-1/storybook/04-sibertri.webp",
       items: [
         { key: "baterai", label: "Baterai jam dinding" },
         { key: "lampu", label: "Lampu neon putus" },
@@ -137,7 +137,7 @@ export const chapterThree = {
       id: "taman",
       title: "Daun Kering dan Bungkus Jajan di Taman",
       place: "Taman Sekolah",
-      background: "assets/chapter-1/environment/garden-storybook.webp",
+      background: "assets/chapter-1/storybook/04-sigani.webp",
       items: [
         { key: "daun", label: "Daun kering" },
         { key: "bungkus", label: "Bungkus jajan plastik" },

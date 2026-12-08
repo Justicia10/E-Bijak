@@ -121,7 +121,7 @@ body { margin: 0; }
 .action-summary { margin: 4px 0 8px; padding: 0; list-style: none; display: grid; gap: 4px; font-size: .84rem; text-align: left; }
 @media (max-width: 920px) {
     .action-layout { grid-template-columns: minmax(0, 1fr); }
-    .action-layout > .mascot-dialogue { width: min(100%, 400px); justify-self: center; }
+    .action-layout > .action-guide { width: min(100%, 400px); justify-self: center; }
     .storybook-chapter .chapter-scene .storybook-spread.action-case { grid-template-columns: minmax(0, 1fr); padding: 26px 22px 32px; }
 }
 
@@ -235,7 +235,7 @@ html { font-size: clamp(16px, calc(0.5vw + 0.55vh + 5px), 19px); }
 .storybook-chapter .reading-controls .chapter-button { min-height: 34px !important; }
 
 /* Fokus keyboard selalu terlihat jelas. */
-:is(.chapter-one, .adventure, .mission-scene, .game-dialog) :is(a, button, input, textarea, summary, [tabindex]):focus-visible {
+:is(.chapter-one, .adventure, .mission-scene, .game-dialog) :is(a, button, input, textarea, summary, [tabindex]:not([tabindex="-1"])):focus-visible {
     outline: 3px solid #e9a52c; outline-offset: 2px;
 }
 
@@ -459,3 +459,166 @@ html { font-size: clamp(16px, calc(0.5vw + 0.55vh + 5px), 19px); }
 .quiz-nav .chapter-button.primary { min-width: 220px; font-size: 1.12rem; }
 .quiz-nav .chapter-button:disabled { display: none; }
 @media (max-width: 640px) { .quiz-nav .chapter-button, .quiz-nav .chapter-button.primary { min-width: 0; flex: 1; } }
+
+/* Halaman pembuka tiap bab: maskot, papan nama, dan sapaan ditumpuk di tengah halaman kiri.
+   Di layar laptop buku selalu berproporsi sama; maskot yang mengecil bila ruang sempit, teks tidak keluar halaman. */
+.storybook-opening-guide { display: flex; min-width: 0; min-height: 0; }
+.opening-guide { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 0; text-align: center; color: var(--ink, #23352b); }
+.opening-guide-mascot { flex: 0 1 auto; min-height: 0; max-height: 220px; width: auto; max-width: 70%; object-fit: contain; margin-bottom: -16px; position: relative; z-index: 1; filter: drop-shadow(0 6px 6px #4a351b30); }
+.opening-guide-name { position: relative; z-index: 2; display: grid; justify-items: center; flex: none; min-width: min(190px, 90%); padding: 5px 16px 7px; border: 1px solid #ab7849; border-radius: 13px 17px 12px 16px; background: var(--carved-wood, linear-gradient(#d9b07c, #b98552)); box-shadow: 0 3px #82533365; color: #1f3a2c; text-shadow: 0 1px #fff7d1; font-family: 'Fredoka', system-ui, sans-serif; font-size: clamp(1.3rem, 2.2vw, 2.1rem); font-weight: 700; line-height: 1.1; }
+.opening-guide .opening-guide-name small { margin-top: 4px; padding: 1px 10px; border-radius: 999px; background: #f6e3a6; text-shadow: none; font-family: 'Plus Jakarta Sans', system-ui, sans-serif; font-size: clamp(.7rem, .8vw, .82rem); font-weight: 700; line-height: 1.5; }
+.opening-guide-text { flex: none; max-width: 32ch; margin: 4px auto 0; font-size: clamp(1.05rem, 1.35vw, 1.45rem); font-weight: 600; line-height: 1.42; animation: opening-guide-in .25s ease-out both; }
+.opening-guide-steps { display: flex; gap: 7px; flex: none; margin: 2px 0 0; padding: 0; list-style: none; }
+.opening-guide-steps li { width: 10px; height: 10px; border-radius: 50%; background: #d8c49a; }
+.opening-guide-steps li[data-done] { background: #4f7f4f; }
+@keyframes opening-guide-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .opening-guide-text { animation: none; } }
+@media (min-width: 921px) {
+  .storybook-chapter .chapter-scene .storybook-spread.storybook-opening {
+    /* Lebar buku mengikuti tinggi layar juga, supaya buku tidak perlu dikecilkan (teks tetap besar). */
+    width: min(100%, 1220px, calc((100dvh - 270px) * 2.28));
+    aspect-ratio: 2.28;
+    min-height: 0;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: minmax(0, 1fr);
+    align-items: stretch;
+    column-gap: 7%;
+    padding: 3.2% 7.4% 6.2% 7.6%;
+  }
+  .opening-guide { height: 100%; }
+  .opening-guide-mascot { max-height: 100%; }
+  .storybook-chapter .chapter-scene .storybook-opening .storybook-opening-art { align-self: center; height: 100%; max-height: 100%; }
+}
+@media (max-width: 920px) {
+  .opening-guide-mascot { max-height: 170px; }
+}
+
+/* Bab 3: kartu pemandu di samping buku dan pilihan aksi berbentuk kartu besar A/B/C. */
+.action-guide { align-self: center; padding: 16px 14px 18px; border: 3px solid #fff3d2; border-radius: 22px; background: #fffaf0f2; box-shadow: 0 10px 26px #37271b40; }
+.action-guide .opening-guide { gap: 6px; }
+.action-guide .opening-guide-mascot { max-height: clamp(110px, 22dvh, 190px); max-width: 80%; margin-bottom: -12px; }
+.action-guide .opening-guide-name { font-size: clamp(1.1rem, 1.6vw, 1.5rem); }
+.action-guide .opening-guide-text { font-size: clamp(1rem, 1.15vw, 1.15rem); max-width: 22ch; }
+.action-options { counter-reset: action; gap: 10px; }
+.action-option { counter-increment: action; display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 10px 14px 10px 10px; font-size: clamp(.95rem, 1.05vw, 1.08rem); line-height: 1.35; }
+.action-option::before { content: counter(action, upper-alpha); position: static; flex: none; display: grid; place-items: center; width: 34px; height: 34px; margin: 0; border: 0; border-radius: 50%; background: #345e44; color: #fff; font-weight: 800; font-size: 1rem; }
+.action-option[aria-pressed="true"]::before { background: #345e44; }
+.action-option[data-impact="clean"]::before { content: "✓"; background: #2f8a45; }
+.action-option[data-impact="polluted"]::before { content: "✗"; background: #c8473a; }
+.action-feedback { font-size: clamp(.92rem, 1vw, 1.02rem); padding: 10px 13px; }
+.action-text { font-size: clamp(.98rem, 1.05vw, 1.1rem); }
+.action-items li { font-size: .8rem; }
+.action-reason fieldset label { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 6px 10px; border-radius: 10px; cursor: pointer; }
+.action-reason fieldset label:hover { background: #fff3d6; }
+.action-reason input[type="radio"] { width: 22px; height: 22px; flex: none; accent-color: #345e44; }
+/* Fokus otomatis ke judul tahap/soal (untuk pembaca layar) tidak perlu bingkai kuning. */
+[tabindex="-1"]:focus { outline: none; }
+
+/* Halaman ringkasan bab: lencana di halaman kiri, ringkasan di kanan (tidak ada halaman kosong).
+   Lencana tampil abu-abu sampai bab benar-benar selesai. */
+@media (min-width: 921px) {
+  .storybook-chapter .storybook-finish .finish-results {
+    width: 100%;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: clamp(25px, 4.4vw, 68px);
+    align-items: center;
+  }
+}
+.finish-badge.is-locked { filter: grayscale(1) opacity(.45) drop-shadow(0 6px 6px #48301733); }
+.storybook-finish .finish-copy p { font-size: clamp(.98rem, 1.1vw, 1.1rem); }
+.storybook-finish .action-summary { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.storybook-finish .action-summary li { padding: 6px 12px; border-radius: 10px; background: #fff3d6; font-size: .95rem; }
+.storybook-finish .finish-copy .chapter-button { min-height: 48px; padding-inline: 20px; font-size: 1rem; }
+
+/* Bab 2 "Cek & Buktikan": pilihan Tepat / Perlu Diperbaiki berupa tombol besar, bukan bulatan kecil. */
+.library-proof fieldset { display: flex; flex-wrap: wrap; gap: 10px; margin: 0; padding: 0; border: 0; }
+.library-proof fieldset legend { width: 100%; margin-bottom: 8px; font-size: clamp(1.05rem, 1.4vw, 1.3rem); }
+.library-proof fieldset label { display: flex; align-items: center; gap: 10px; flex: 1 1 150px; min-height: 54px; padding: 8px 14px; border: 2px solid #cfba92; border-radius: 14px; background: #fff8e5; box-shadow: 0 3px #c3aa82; font-size: 1.05rem; font-weight: 800; cursor: pointer; transition: transform .15s, background .2s; }
+.library-proof fieldset label:hover { transform: translateY(-2px); }
+.library-proof fieldset label:has(input:checked) { border-color: #4f7f4f; background: #e3f1d6; box-shadow: 0 3px #6ba75c; }
+.library-proof fieldset input[type="radio"] { width: 22px; height: 22px; flex: none; margin: 0; accent-color: #345e44; }
+.library-proof blockquote { font-size: clamp(1.05rem, 1.35vw, 1.3rem); }
+.library-proof .chapter-actions .chapter-button { min-height: 50px; padding-inline: 22px; font-size: 1rem; }
+
+/* Bab 2 halaman cerita: buku bertinggi tetap. Gambar menyesuaikan ruang, teks cerita lebih besar dan
+   bisa digulir di dalam halaman sehingga tidak pernah keluar dari kertas. */
+@media (min-width: 921px) {
+  .storybook-chapter.chapter-two .chapter-scene .library-book {
+    height: min(calc(100dvh - 270px), 620px);
+    min-height: 0;
+    grid-template-rows: minmax(0, 1fr);
+    align-items: stretch;
+  }
+  .chapter-two .library-book > .library-page { display: flex; flex-direction: column; min-height: 0; overflow: hidden; }
+  .chapter-two .library-book .library-story-art { flex: 1 1 auto; min-height: 80px; height: 0; max-height: none !important; aspect-ratio: auto; object-fit: cover; }
+  .chapter-two .library-book .library-checkpoint { flex: none; }
+  .chapter-two .library-book .library-passage { flex: 1 1 auto; min-height: 0; overflow-y: auto; padding-right: 12px; scrollbar-width: thin; scrollbar-color: #b99a66 transparent; }
+  .chapter-two .library-book .library-passage > p { font-size: clamp(1rem, 1.12vw, 1.18rem); line-height: 1.55; margin-block-end: .6em; }
+  .chapter-two .library-book .library-checkpoint strong { font-size: clamp(.95rem, 1vw, 1.05rem); line-height: 1.4; }
+}
+
+/* Bab 1 video: halaman kanan berisi langkah-langkah yang jelas, bukan satu kalimat kecil. */
+.video-steps { display: grid; align-content: center; gap: 12px; width: min(100%, 420px); margin-inline: auto; text-align: left; }
+.video-steps h3 { margin: 0; font-family: 'Fredoka', system-ui, sans-serif; font-size: clamp(1.3rem, 1.8vw, 1.8rem); color: #24412e; }
+.video-steps ol { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
+.video-steps li { display: flex; align-items: center; gap: 12px; padding: 10px 14px; border: 2px solid #e2cf9f; border-radius: 16px; background: #fffaeccc; font-size: clamp(1rem, 1.15vw, 1.2rem); font-weight: 600; line-height: 1.35; color: #2b3a2e; }
+.video-steps li > span { display: grid; place-items: center; flex: none; width: 34px; height: 34px; border-radius: 50%; background: #f2d487; color: #4a381b; font-weight: 800; }
+.video-steps li[data-done] { border-color: #8fbf8a; background: #eef7e6e6; }
+.video-steps li[data-done] > span { background: #4f895f; color: #fff; font-size: 0; }
+.video-steps li[data-done] > span::before { content: "✓"; font-size: 1.1rem; }
+.storybook-chapter .storybook-poster .video-steps .caption { padding: 0; background: none; text-align: left; font-size: .95rem; color: #4c5a4e; }
+@media (min-width: 921px) {
+  .storybook-chapter.chapter-one .chapter-scene .storybook-spread.storybook-poster {
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+    column-gap: 8%;
+    align-items: center;
+  }
+}
+
+/* Bab 1 Membaca Fasih: buku dibuat besar; petunjuk BIJAK dan latihan pelafalan dijadikan satu kolom di kanan. */
+.opening-guide.is-compact { display: grid; grid-template-columns: 64px minmax(0, 1fr); grid-template-rows: auto auto; align-items: center; column-gap: 10px; row-gap: 4px; height: auto; padding: 10px 12px; border-radius: 18px; background: #fffaf0f2; box-shadow: 0 6px 18px #37271b30; text-align: left; }
+.opening-guide.is-compact .opening-guide-mascot { grid-row: 1 / span 2; width: 64px; max-width: none; max-height: 72px; margin: 0; }
+.opening-guide.is-compact .opening-guide-name { justify-self: start; min-width: 0; padding: 2px 10px 3px; font-size: 1.05rem; display: flex; gap: 6px; align-items: center; }
+.opening-guide.is-compact .opening-guide-name small { margin: 0; font-size: .7rem; }
+.opening-guide.is-compact .opening-guide-text { grid-column: 1 / -1; max-width: none; margin: 4px 0 0; font-size: clamp(.92rem, 1vw, 1.02rem); line-height: 1.45; }
+.reading-aside { display: grid; gap: 12px; align-content: start; min-width: 0; }
+.reading-aside .pronunciation { margin: 0; padding: 14px; border-radius: 18px; background: #fff3dbf2; color: #2b3a2e; box-shadow: 0 6px 18px #37271b30; }
+.reading-aside .pronunciation :is(h3, summary, p) { color: #2b3a2e; }
+.reading-aside .pronunciation h3 { margin: 0 0 4px; font-size: clamp(1.1rem, 1.3vw, 1.35rem); }
+.reading-aside .pronunciation > p { margin: 0 0 6px; font-size: .95rem; line-height: 1.45; }
+.reading-aside .pronunciation summary { min-height: 44px; display: flex; align-items: center; font-size: 1rem; }
+.reading-aside .pronunciation .chapter-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.reading-aside .pronunciation .chapter-button.small { min-height: 44px; padding: 6px 14px; font-size: 1rem; }
+@media (min-width: 921px) {
+  .storybook-chapter.chapter-one .chapter-scene .reading-layout {
+    width: min(100%, 1400px);
+    grid-template-columns: minmax(0, 1fr) clamp(240px, 21vw, 300px);
+    grid-template-rows: auto;
+    align-items: center;
+    gap: clamp(14px, 1.6vw, 26px);
+  }
+  .storybook-chapter.chapter-one .chapter-scene .reading-layout > .reading-book { grid-column: 1; grid-row: 1; }
+  .storybook-chapter.chapter-one .chapter-scene .reading-layout > .reading-aside { grid-column: 2; grid-row: 1; }
+  .storybook-garden .chapter-scene .reading-layout .storybook-reading-page .reading-text p { font-size: clamp(1rem, 1.25vw, 1.22rem); line-height: 1.5; }
+  .storybook-garden .chapter-scene .reading-layout .storybook-reading .reading-controls .chapter-button { min-height: 38px; padding: 5px 12px; font-size: .95rem; }
+  .storybook-garden .chapter-scene .reading-layout .reading-confirm { font-size: 1rem; font-weight: 700; gap: 8px; }
+  .storybook-garden .chapter-scene .reading-layout .reading-confirm input { width: 22px; height: 22px; }
+}
+.storybook-chapter .chapter-scene .reading-aside .pronunciation { background: #fff3dbf2; border: 2px solid #e2cf9f; }
+.storybook-chapter .chapter-scene .reading-aside .pronunciation :is(h3, summary, p, .caption) { color: #2b3a2e; }
+.storybook-chapter .chapter-scene .reading-aside .pronunciation h3 { font-family: 'Fredoka', system-ui, sans-serif; line-height: 1.2; }
+.storybook-chapter .chapter-scene .reading-aside .pronunciation details { margin-top: 6px; border: 1px solid #d9c38f; border-radius: 12px; background: #fffdf4; }
+.storybook-chapter .chapter-scene .reading-aside .pronunciation details[open] { background: #fff; }
+
+/* Kuis di laptop: soal di kiri, pilihan jawaban di kanan, supaya semua pilihan dan tombol Selanjutnya terlihat tanpa menggulir. */
+@media (min-width: 900px) {
+  .mission-panel.quiz-panel { max-width: 1040px; }
+  .quiz-panel .quiz-card { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: clamp(18px, 2.4vw, 32px); align-items: start; }
+  .quiz-panel .quiz-card > * { grid-column: 1; }
+  .quiz-panel .quiz-card > .quiz-options { grid-column: 2; grid-row: 1 / span 6; align-self: center; }
+  .quiz-panel .quiz-card > .quiz-options.is-true-false { grid-template-columns: minmax(0, 1fr); }
+  .quiz-panel .quiz-card > .quiz-locked { grid-column: 1 / -1; }
+  .quiz-panel .quiz-option { min-height: 58px; font-size: 1.08rem; }
+}
+.storybook-chapter .chapter-scene .reading-aside .pronunciation summary::before { content: "▸"; margin-right: 8px; transition: transform .15s; }
+.storybook-chapter .chapter-scene .reading-aside .pronunciation details[open] summary::before { transform: rotate(90deg); }

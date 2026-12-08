@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState, type CSSProperties, type FormEvent, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { ChapterFrame } from "../../components/ChapterFrame";
-import { Dialogue } from "../../components/Dialogue";
+import { OpeningGuide } from "../../components/OpeningGuide";
 import { objectImage } from "../../data/chapterOne";
 import { chapterThree, type Scenario } from "../../data/chapterThree";
 import { sentenceText } from "../../data/chapterTwo";
@@ -216,7 +216,7 @@ export function ChapterThreePage() {
           return (
             <Book className="storybook-opening">
               <div className="storybook-opening-guide">
-                <Dialogue lines={chapterThree.welcome} stage aboveFrame index={context.lineIndex} onIndexChange={context.setLineIndex} active={context.active} />
+                <OpeningGuide lines={chapterThree.welcome} index={context.lineIndex} />
               </div>
               <figure className="storybook-opening-art">
                 <img src={asset("assets/adventure/environment/peta-sekolah.webp")} alt="Lingkungan sekolah yang akan dijaga bersama." />
@@ -227,7 +227,9 @@ export function ChapterThreePage() {
         if (scenario) {
           return (
             <div className="action-layout">
-              <Dialogue lines={[{ speaker: scenario.guide, text: scenario.question }]} aboveFrame active={context.active} />
+              <aside className="action-guide">
+                <OpeningGuide lines={[{ speaker: scenario.guide, text: scenario.question }]} index={0} />
+              </aside>
               <ActionCase
                 scenario={scenario}
                 result={state.cases[scenario.id]}
@@ -256,7 +258,7 @@ export function ChapterThreePage() {
                   {Array.from({ length: 15 }, (_, piece) => <i key={piece} style={{ "--piece": piece } as CSSProperties} />)}
                 </div>
               ) : null}
-              {state.completed ? <img className="finish-badge" src={asset("assets/chapter-2/achievements/badge.png")} alt="" loading="lazy" /> : null}
+              <img className={`finish-badge${state.completed ? "" : " is-locked"}`} src={asset("assets/chapter-2/achievements/badge.png")} alt="" loading="lazy" />
               <div className="finish-copy">
                 <h3>{state.completed ? "Lencana Penjaga Lingkungan" : "Hampir Selesai"}</h3>
                 <p>
