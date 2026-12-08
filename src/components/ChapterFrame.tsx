@@ -159,6 +159,11 @@ export function ChapterFrame(props: ChapterFrameProps) {
       playTone();
       return;
     }
+    if (direction < 0 && dialogueLength > 0 && lineIndex > 0) {
+      setLineIndex(lineIndex - 1);
+      playTone();
+      return;
+    }
     setNavigating(true);
     try {
       const error = await onNavigate(shown + direction);
@@ -261,7 +266,7 @@ export function ChapterFrame(props: ChapterFrameProps) {
       {children}
 
       <nav className="chapter-nav" aria-label="Navigasi kegiatan">
-        <button type="button" className="chapter-button" disabled={disabled || shown === 1} onClick={() => move(-1)}>
+        <button type="button" className="chapter-button" disabled={disabled || (shown === 1 && !(dialogueLength > 0 && lineIndex > 0))} onClick={() => move(-1)}>
           <span aria-hidden="true">‹</span> Kembali
         </button>
         {shown < total ? (

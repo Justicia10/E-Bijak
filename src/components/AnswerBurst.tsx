@@ -25,8 +25,10 @@ export function AnswerBurst() {
       </p>
       {event ? (
         <div key={event.id} className={`answer-burst ${event.correct ? "is-correct" : "is-wrong"}`} aria-hidden="true">
-          <span className="answer-burst-mark">{event.correct ? "✓" : "✗"}</span>
-          <strong>{event.correct ? "Yeay!" : "Tetot!"}</strong>
+          <div className="answer-burst-card">
+            <span className="answer-burst-mark">{event.correct ? "✓" : "✗"}</span>
+            <strong>{event.correct ? "Yeay!" : "Tetot!"}</strong>
+          </div>
         </div>
       ) : null}
     </>

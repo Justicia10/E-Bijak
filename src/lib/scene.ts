@@ -132,19 +132,21 @@ export function playCelebrate(): void {
 
 let yeay: HTMLAudioElement | undefined;
 
-/** "Yeay!" untuk jawaban benar: suara sorakan dan denting naik. */
+/** "Yeay!" untuk jawaban benar: satu sorakan diiringi tepuk tangan meriah. */
 export function playYeay(): void {
   if (!preferences.effects) return;
-  const context = audioContext();
-  if (context) {
+  // Satu suara "Yeay!" dengan tepuk tangan (rekaman). Nada pengganti hanya bila rekaman gagal diputar.
+  const fallback = () => {
+    const context = audioContext();
+    if (!context) return;
     const now = context.currentTime;
     [784, 988, 1319].forEach((frequency, index) => note(context, frequency, frequency, 0.12, now + index * 0.07, 0.28, "triangle"));
-  }
-  if (typeof Audio === "undefined") return;
+  };
+  if (typeof Audio === "undefined") return fallback();
   yeay ??= new Audio(`${import.meta.env.BASE_URL}audio/yeay.mp3`);
   yeay.volume = 1;
   yeay.currentTime = 0;
-  yeay.play().catch(() => {});
+  yeay.play().catch(fallback);
 }
 
 /** "Tetot!" untuk jawaban yang belum tepat: dua nada bel kuis, tinggi lalu rendah. */

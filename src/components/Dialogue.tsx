@@ -82,7 +82,8 @@ export function Dialogue({ lines, index, onIndexChange, stage = false, aboveFram
               ) : null}
             </div>
             <div className="chapter-actions mascot-controls">
-              {lines.length > 1 ? (
+              {/* Dialog tahap dikendalikan tombol Kembali/Lanjutkan di bawah, jadi tidak perlu tombol kedua di sini. */}
+              {lines.length > 1 && !stage ? (
                 <>
                   <button type="button" className="chapter-button small" disabled={lineIndex === 0} onClick={() => setIndex(lineIndex - 1)}>
                     Dialog Sebelumnya

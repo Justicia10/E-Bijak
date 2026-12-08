@@ -308,9 +308,13 @@ html { font-size: clamp(16px, calc(0.5vw + 0.55vh + 5px), 19px); }
 .music-button[aria-pressed="false"] { opacity: .7; }
 
 /* Pop-up jawaban: ✓ Yeay! atau ✗ Tetot! di tengah layar. */
-.answer-burst { position: fixed; inset: 0; z-index: 1000; display: grid; place-content: center; justify-items: center; gap: 6px; pointer-events: none; animation: answer-burst 1.2s ease-out both; }
+/* Latar diredupkan dan diburamkan supaya tanda ✓/✗ tidak bertumpuk dengan tulisan di belakangnya. */
+.answer-burst { position: fixed; inset: 0; z-index: 1000; display: grid; place-items: center; pointer-events: none; background: rgb(28 42 32 / .42); -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); animation: answer-backdrop 1.2s ease-out both; }
+.answer-burst-card { display: grid; justify-items: center; gap: 12px; padding: 26px 44px 22px; border: 4px solid #fff3d2; border-radius: 28px; background: #fffaf0; box-shadow: 0 18px 48px #0005; animation: answer-burst 1.2s ease-out both; }
+.answer-burst.is-wrong .answer-burst-card { animation-name: answer-burst-wrong; }
+@keyframes answer-backdrop { 0% { opacity: 0; } 10%, 78% { opacity: 1; } 100% { opacity: 0; } }
 .answer-burst-mark { display: grid; place-items: center; width: clamp(110px, 18vmin, 170px); aspect-ratio: 1; border-radius: 50%; border: 6px solid #fff; color: #fff; font: 900 clamp(4rem, 11vmin, 6.5rem)/1 system-ui, sans-serif; box-shadow: 0 10px 30px #0004; }
-.answer-burst strong { padding: 4px 18px; border-radius: 999px; background: #fff; font: 800 clamp(1.4rem, 3.6vmin, 2rem)/1.2 var(--heading, system-ui), sans-serif; box-shadow: 0 6px 18px #0003; }
+.answer-burst strong { padding: 0 8px; background: none; font: 800 clamp(1.6rem, 4vmin, 2.3rem)/1.2 var(--heading, system-ui), sans-serif; }
 .answer-burst.is-correct .answer-burst-mark { background: #2f8a45; }
 .answer-burst.is-correct strong { color: #2f7a3c; }
 .answer-burst.is-wrong .answer-burst-mark { background: #c8473a; }
@@ -322,7 +326,6 @@ html { font-size: clamp(16px, calc(0.5vw + 0.55vh + 5px), 19px); }
   78% { opacity: 1; transform: scale(1); }
   100% { opacity: 0; transform: scale(.94); }
 }
-.answer-burst.is-wrong { animation-name: answer-burst-wrong; }
 @keyframes answer-burst-wrong {
   0% { opacity: 0; transform: scale(.6); }
   12% { opacity: 1; transform: scale(1) translateX(0); }
@@ -334,7 +337,7 @@ html { font-size: clamp(16px, calc(0.5vw + 0.55vh + 5px), 19px); }
   100% { opacity: 0; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .answer-burst, .answer-burst.is-wrong { animation: answer-burst-fade 1.2s linear both; }
+  .answer-burst, .answer-burst-card, .answer-burst.is-wrong .answer-burst-card { animation: answer-burst-fade 1.2s linear both; }
   @keyframes answer-burst-fade { 0%, 80% { opacity: 1; } 100% { opacity: 0; } }
 }
 
@@ -418,3 +421,41 @@ html { font-size: clamp(16px, calc(0.5vw + 0.55vh + 5px), 19px); }
 .chapter-two .library-checkpoint textarea { background: #fffdf6; border: 2px solid #b99a66; border-radius: 10px; min-height: 64px; }
 .chapter-two .library-checkpoint textarea:focus-visible { outline: 3px solid #e9a52c; outline-offset: 1px; }
 .chapter-two .library-passage p { line-height: 1.5; }
+
+/* Tombol navigasi bab: besar, mudah diklik anak, dan berada tepat di bawah buku (bukan di pojok layar). */
+.chapter-nav {
+  max-width: min(100%, 1080px);
+  margin-inline: auto;
+  justify-content: center;
+  gap: 20px;
+}
+.chapter-nav [data-finish-next] { margin-left: 0; }
+.storybook-chapter .chapter-nav .chapter-button,
+.chapter-nav .chapter-button {
+  min-height: 54px;
+  min-width: 150px;
+  padding: 10px 24px;
+  font-size: 1.05rem;
+}
+.chapter-nav .chapter-button.primary { min-width: 220px; font-size: 1.12rem; }
+.chapter-nav .chapter-button span[aria-hidden="true"] { font-size: 1.35em; line-height: 1; }
+.chapter-nav .chapter-button:disabled { display: none; }
+/* Tombol kecil di dalam kegiatan tetap cukup besar untuk jari dan mouse anak. */
+.chapter-button.small { min-height: 44px; padding: 8px 14px; font-size: .88rem; }
+.mascot-controls .chapter-button { min-height: 44px; }
+@media (max-width: 640px) {
+  .chapter-nav .chapter-button { min-width: 0; flex: 1; padding-inline: 14px; }
+  .chapter-nav .chapter-button.primary { min-width: 0; flex: 1.4; }
+}
+.chapter-two .library-board .chapter-button,
+.chapter-two .library-checkpoint .chapter-button { min-height: 44px; padding: 8px 20px; font-size: .95rem; }
+.storybook-chapter .reading-controls .chapter-button { min-height: 42px !important; font-size: .92rem; }
+/* Pesan "Selesaikan kegiatan dulu" dan dialog bab lain: tombol lebar di tengah, mudah ditekan. */
+.chapter-dialog { text-align: center; }
+.chapter-dialog .game-button, .chapter-dialog .chapter-button { min-height: 52px; min-width: 200px; padding: 10px 24px; font-size: 1.05rem; }
+/* Kuis: tombol pindah soal besar, berpasangan di tengah, dan selalu terlihat di bawah layar. */
+.quiz-nav { position: sticky; bottom: 0; z-index: 3; justify-content: center; gap: 20px; margin-top: 12px; padding: 12px 0 14px; background: linear-gradient(#fdf4dc00, #fdf4dc 35%); }
+.quiz-nav .chapter-button { min-height: 54px; min-width: 170px; padding: 10px 24px; font-size: 1.05rem; }
+.quiz-nav .chapter-button.primary { min-width: 220px; font-size: 1.12rem; }
+.quiz-nav .chapter-button:disabled { display: none; }
+@media (max-width: 640px) { .quiz-nav .chapter-button, .quiz-nav .chapter-button.primary { min-width: 0; flex: 1; } }
