@@ -45,6 +45,18 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
+/**
+ * Progres Bab 2. Versi sebelumnya menggabungkan Segmen 2 & 3 dalam satu tahap (8 tahap); sekarang tiap segmen
+ * punya tahap sendiri (9 tahap), jadi nomor tahap 4 ke atas digeser satu. Cerita lain dimulai ulang.
+ */
+function repairChapterTwo(fallback: StudentRecord["chapterTwo"], saved: unknown): StudentRecord["chapterTwo"] {
+  if (!isRecord(saved)) return fallback;
+  if (saved.story === chapterTwo.storyId) return { ...fallback, ...saved } as StudentRecord["chapterTwo"];
+  if (saved.story !== chapterTwo.previousStoryId) return fallback;
+  const shift = (value: unknown) => (typeof value === "number" && value >= 4 ? value + 1 : value);
+  return { ...fallback, ...saved, scene: shift(saved.scene), unlockedScene: shift(saved.unlockedScene), story: chapterTwo.storyId } as StudentRecord["chapterTwo"];
+}
+
 /** Melengkapi data lama/rusak dengan nilai bawaan supaya aplikasi tidak macet. */
 function repairStudent(value: unknown): StudentRecord | null {
   if (!isRecord(value) || typeof value.nama !== "string" || typeof value.kelas !== "string") return null;
@@ -56,7 +68,7 @@ function repairStudent(value: unknown): StudentRecord | null {
     updatedAt: typeof value.updatedAt === "string" ? value.updatedAt : base.updatedAt,
     chapterOne: merge(base.chapterOne, value.chapterOne),
     // Progres Bab 2 dan kuis dari cerita/soal versi lama dimulai ulang, karena kalimat dan kuncinya sudah berbeda.
-    chapterTwo: isRecord(value.chapterTwo) && value.chapterTwo.story === chapterTwo.storyId ? merge(base.chapterTwo, value.chapterTwo) : base.chapterTwo,
+    chapterTwo: repairChapterTwo(base.chapterTwo, value.chapterTwo),
     chapterThree: merge(base.chapterThree, value.chapterThree),
     quiz: isRecord(value.quiz) && value.quiz.version === quiz.version ? merge(base.quiz, value.quiz) : base.quiz,
     reflection: merge(base.reflection, value.reflection),

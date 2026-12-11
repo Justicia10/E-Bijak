@@ -82,7 +82,8 @@ export function ChapterOnePage() {
   const [glossaryOpened, setGlossaryOpened] = useState(false);
   const [practiceStatus, setPracticeStatus] = useState("");
   const [glossaryStatus, setGlossaryStatus] = useState("");
-  const [draft, setDraft] = useState("");
+  const [fields, setFields] = useState<Record<string, string>>({});
+  const [confidence, setConfidence] = useState("");
   const [choice, setChoice] = useState("");
   const [formError, setFormError] = useState("");
   const [selectedWord, setSelectedWord] = useState<string | null>(null);
@@ -150,6 +151,19 @@ export function ChapterOnePage() {
 
   function savePrediction(event: FormEvent) {
     event.preventDefault();
+    const missing = chapterOne.prediction.fields.find((field) => !fields[field.id]?.trim());
+    if (missing) {
+      setFormError(`Isi kolom “${missing.label}” dulu.`);
+      return;
+    }
+    if (!confidence) {
+      setFormError("Pilih seberapa yakin kamu dengan tebakanmu.");
+      return;
+    }
+    const draft = [
+      ...chapterOne.prediction.fields.map((field) => `${field.label}: ${fields[field.id].trim()}`),
+      `Tingkat keyakinan: ${confidence}`,
+    ].join("\n");
     const result = predict(state, draft, choice);
     if (!result.ok) {
       setFormError(result.error);
@@ -317,19 +331,30 @@ export function ChapterOnePage() {
                           </fieldset>
                         ) : null}
                         {chapterOne.prediction.allowText ? (
-                          <>
-                            <label htmlFor="chapter-prediction">Tebakanku</label>
-                            <textarea
-                              id="chapter-prediction"
-                              name="text"
-                              rows={4}
-                              maxLength={800}
-                              placeholder={chapterOne.prediction.starter}
-                              aria-describedby="prediction-prompt"
-                              value={draft}
-                              onChange={(event) => setDraft(event.target.value)}
-                            />
-                          </>
+                          <div className="prediction-fields">
+                            {chapterOne.prediction.fields.map((field) => (
+                              <label key={field.id} className="prediction-field">
+                                <span>{field.label}</span>
+                                <textarea
+                                  name={field.id}
+                                  rows={2}
+                                  maxLength={250}
+                                  placeholder={field.placeholder}
+                                  aria-describedby="prediction-prompt"
+                                  value={fields[field.id] ?? ""}
+                                  onChange={(event) => setFields({ ...fields, [field.id]: event.target.value })}
+                                />
+                              </label>
+                            ))}
+                            <fieldset className="prediction-confidence">
+                              <legend>Seberapa yakin kamu?</legend>
+                              {chapterOne.prediction.confidence.map((level) => (
+                                <label key={level}>
+                                  <input type="radio" name="confidence" value={level} checked={confidence === level} onChange={() => setConfidence(level)} /> {level}
+                                </label>
+                              ))}
+                            </fieldset>
+                          </div>
                         ) : null}
                         {formError ? <p className="chapter-notice" role="alert">{formError}</p> : null}
                         <button type="submit" className="chapter-button primary">Simpan Tebakanku</button>

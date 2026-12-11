@@ -103,12 +103,15 @@ export const chapterTwo = {
   title: "Bab 2 — Eksplorasi Isi Bacaan (Tersurat & Tersirat)",
   readingTitle: "Misteri Bau di Belakang Kantin",
   /** Penanda cerita. Ganti bila naskah cerpen diganti, supaya progres lama tidak tercampur. */
-  storyId: "misteri-bau-kantin",
+  storyId: "misteri-bau-kantin-3seg",
+  /** Penanda versi lama (Segmen 2 & 3 masih satu tahap). Progresnya dipindahkan, bukan dihapus. */
+  previousStoryId: "misteri-bau-kantin",
   segmentCount,
   stages: [
     "Selamat Datang di Perpustakaan",
     "Baca Cerita — Segmen 1",
-    "Baca Cerita — Segmen 2 & 3",
+    "Baca Cerita — Segmen 2",
+    "Baca Cerita — Segmen 3",
     "Jelajahi Infografis",
     "Cek & Buktikan Prediksimu",
     "Detektif Bacaan — Stabilo Digital",
@@ -116,7 +119,7 @@ export const chapterTwo = {
     "Misi Kedua Selesai",
   ],
   /** Gambar latar tiap tahap (assets/chapter-2/environment/<nama>.webp). */
-  worlds: ["entrance", "desk", "reading-nook", "information", "desk", "reading-nook", "activity", "finish"],
+  worlds: ["entrance", "desk", "reading-nook", "desk", "information", "desk", "reading-nook", "activity", "finish"],
   segments: Object.fromEntries(
     Object.entries(segments).filter(([number]) => Number(number) <= segmentCount),
   ) as Record<number, StorySegment>,
@@ -178,7 +181,7 @@ export const chapterTwo = {
   welcome: [
     { speaker: "bijak", text: "Halo, Sahabat BIJAK! Selamat datang di perpustakaan petualangan!" },
     { speaker: "bijak", text: "Masih ingat tebakanmu di Bab 1 tentang bau di belakang kantin? Ayo baca cerpen “Misteri Bau di Belakang Kantin” untuk membuktikannya." },
-    { speaker: "bijak", text: "Cerpennya ada tiga segmen. Di akhir segmen 1 dan 2, tulis dulu tebakanmu tentang apa yang terjadi berikutnya." },
+    { speaker: "bijak", text: "Cerpennya ada tiga segmen: Segmen 1, Segmen 2, lalu Segmen 3, kemudian Infografis. Di akhir Segmen 1 dan 2, tulis dulu tebakanmu sebelum menekan Lanjut Segmen." },
   ] as { speaker: CharacterId; text: string }[],
 };
 

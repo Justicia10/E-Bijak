@@ -56,11 +56,10 @@ interface StoryPageProps {
   answer: string;
   readingComplete: boolean;
   onSave: (answer: string) => string | null;
-  onBack?: () => void;
 }
 
 /** Satu halaman buku cerita Bab 2: gambar, bacaan, dan jeda prediksi lanjutan. */
-export function StoryPage({ number, answer, readingComplete, onSave, onBack }: StoryPageProps) {
+export function StoryPage({ number, answer, readingComplete, onSave }: StoryPageProps) {
   const segment = chapterTwo.segments[number];
   const isFinal = number === chapterTwo.segmentCount;
   const [draft, setDraft] = useState(answer);
@@ -73,25 +72,25 @@ export function StoryPage({ number, answer, readingComplete, onSave, onBack }: S
   }
 
   return (
-    <article className="library-board library-book storybook-activity library-spread" data-book-page="">
-      <div className="library-page">
+    <article className={`library-board library-book storybook-activity library-spread story-spread${isFinal ? " is-final" : ""}`} data-book-page="">
+      {/* Halaman kiri: teks cerita (bagian utama yang dibaca). */}
+      <div className="library-page story-text-page">
         <header className="library-book-head">
-          <small className="chapter-visually-hidden">
-            Bagian {number} dari {chapterTwo.segmentCount}
-          </small>
+          <small className="library-segment-label">Segmen {number}</small>
           <h3 tabIndex={-1}>{segment.title}</h3>
         </header>
-        <img className="library-story-art" src={asset(segment.art)} alt={segment.artAlt} />
-        {segment.audio ? <audio controls preload="none" aria-label="Narasi bagian cerita" src={asset(segment.audio)} /> : null}
-      </div>
-      <div className="library-page">
         <div className="library-passage">
           <Paragraphs segments={[segment]} />
         </div>
+      </div>
+      {/* Halaman kanan: gambar cerita lalu Jeda Prediksi Lanjutan. */}
+      <div className="library-page story-task-page">
+        <img className="library-story-art" src={asset(segment.art)} alt={segment.artAlt} />
+        {segment.audio ? <audio controls preload="none" aria-label="Narasi bagian cerita" src={asset(segment.audio)} /> : null}
         {isFinal ? null : (
           <form className="library-checkpoint" onSubmit={submit}>
             <label>
-              <strong>{segment.checkpoint}</strong>
+              <strong>Jeda Prediksi: {segment.checkpoint}</strong>
               <textarea name="answer" rows={2} maxLength={800} required value={draft} onChange={(event) => setDraft(event.target.value)} />
             </label>
             <div className="chapter-actions">
@@ -100,14 +99,9 @@ export function StoryPage({ number, answer, readingComplete, onSave, onBack }: S
             </div>
           </form>
         )}
-        <div className="chapter-actions library-segment-nav">
-          {onBack && number >= 3 ? (
-            <button type="button" className="chapter-button small" onClick={onBack}>‹ Bagian Sebelumnya</button>
-          ) : null}
-          <span className="chapter-visually-hidden" role="status">
-            {isFinal ? (readingComplete ? "Bacaan selesai. Ingat petunjuk yang kamu temukan." : "Setelah membaca, ingat kembali tebakanmu. Mana yang didukung cerita?") : ""}
-          </span>
-        </div>
+        <span className="chapter-visually-hidden" role="status">
+          {isFinal ? (readingComplete ? "Bacaan selesai. Ingat petunjuk yang kamu temukan." : "Setelah membaca, ingat kembali tebakanmu. Mana yang didukung cerita?") : ""}
+        </span>
       </div>
     </article>
   );

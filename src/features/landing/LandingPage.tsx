@@ -186,7 +186,7 @@ export function LandingPage() {
               <br />
               <span>Jaga Bumi!</span>
             </h1>
-            <p className="intro-copy">Jelajahi taman sekolah dan temukan cara memilah sampah untuk menjaga bumi kita.</p>
+            <p className="intro-copy">Selamat Datang di E-BIJAK! Mari baca dengan teliti, pilah sampahnya, dan jaga bumi kita!</p>
 
             <form className="student-form" id="petualangan" onSubmit={submit} noValidate>
               {error ? <p role="alert">{error}</p> : null}

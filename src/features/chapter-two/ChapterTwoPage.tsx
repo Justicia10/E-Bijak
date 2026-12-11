@@ -64,6 +64,20 @@ function InfographicLabels({ full = false }: { full?: boolean }) {
   );
 }
 
+/** Penunjuk alur baca sesuai storyboard: Segmen 1 → Segmen 2 → Segmen 3 → Infografis. */
+function SegmentSteps({ current }: { current: number }) {
+  const steps = [...Array.from({ length: chapterTwo.segmentCount }, (_, index) => `Segmen ${index + 1}`), "Infografis"];
+  return (
+    <ol className="segment-steps" aria-label={`Segmen ${current} dari ${chapterTwo.segmentCount}`}>
+      {steps.map((label, index) => (
+        <li key={label} data-state={index + 1 < current ? "done" : index + 1 === current ? "current" : undefined} aria-current={index + 1 === current ? "step" : undefined}>
+          {label}
+        </li>
+      ))}
+    </ol>
+  );
+}
+
 function shuffle<T>(items: T[]): T[] {
   const copy = [...items];
   for (let index = copy.length - 1; index > 0; index--) {
@@ -79,7 +93,6 @@ export function ChapterTwoPage() {
   const state = student!.chapterTwo;
   const prediction = student!.chapterOne.prediction;
   const suspectLabel = chapterOne.video.suspects.find((item) => item.id === student!.chapterOne.suspect)?.label ?? null;
-  const [segmentNumber, setSegmentNumber] = useState(() => Math.max(2, ...Object.keys(state.checkpoints).map(Number).filter((n) => n < chapterTwo.segmentCount).map((n) => n + 1)));
   const [toast, setToast] = useState<{ message: string; correct: boolean } | null>(null);
   const [reminder, setReminder] = useState<string | null>(null);
   const [marker, setMarker] = useState<EvidenceKind>("explicit");
@@ -115,12 +128,7 @@ export function ChapterTwoPage() {
   const onNavigate = useCallback(
     (scene: number): string | null => {
       let current = state;
-      if (current.scene === 3 && scene === 4 && !current.readingComplete) {
-        if (segmentNumber < chapterTwo.segmentCount) {
-          if (!current.checkpoints[segmentNumber]) return "Simpan tebakan bagian ini sebelum membuka bagian berikutnya.";
-          setSegmentNumber(segmentNumber + 1);
-          return null;
-        }
+      if (current.scene === 4 && scene === 5 && !current.readingComplete) {
         const read = finishReading(current);
         if (!read.ok) return read.error;
         current = read.state;
@@ -131,7 +139,7 @@ export function ChapterTwoPage() {
       save(result.state);
       return null;
     },
-    [state, prediction, segmentNumber, save],
+    [state, prediction, save],
   );
 
   function submitProof(event: FormEvent) {
@@ -237,8 +245,9 @@ export function ChapterTwoPage() {
       scene={state.scene}
       worldFor={worldUrl}
       simpleIcons
-      stageDialogueLength={(scene) => (scene === 1 ? chapterTwo.welcome.length : scene === 4 ? infographicLines.length : 0)}
-      stageTitle={(scene) => (scene === 8 && !state.completed ? "Ringkasan Misi Kedua" : chapterTwo.stages[scene - 1])}
+      stageDialogueLength={(scene) => (scene === 1 ? chapterTwo.welcome.length : scene === 5 ? infographicLines.length : 0)}
+      stageTitle={(scene) => (scene === 9 && !state.completed ? "Ringkasan Misi Kedua" : chapterTwo.stages[scene - 1])}
+      nextLabel={(scene) => (scene === 2 || scene === 3 ? "Lanjut Segmen" : undefined)}
       onNavigate={onNavigate}
       onSceneChange={() => setToast(null)}
       finish={{ label: "Lanjut ke Bab 3", to: "/petualangan/misi/pilih-aksimu" }}
@@ -256,18 +265,19 @@ export function ChapterTwoPage() {
               </div>
             );
           case 2:
-          case 3: {
-            const number = scene === 2 ? 1 : segmentNumber;
+          case 3:
+          case 4: {
+            const number = scene - 1;
             return (
               <div className="library-layout">
-                <Dialogue lines={[{ speaker: "bijak", text: "Baca pelan-pelan. Perhatikan tindakan Sari dan Raka, lalu cari petunjuk untuk tebakanmu." }]} aboveFrame active={context.active} />
+                <Dialogue lines={[{ speaker: "bijak", text: number < chapterTwo.segmentCount ? "Baca pelan-pelan. Tulis tebakanmu di akhir segmen, lalu tekan Lanjut Segmen." : "Ini segmen terakhir. Baca sampai habis, lalu lanjut ke infografis." }]} aboveFrame active={context.active} />
                 <div className="library-book-stack">
+                  <SegmentSteps current={number} />
                   <StoryPage
                     key={number}
                     number={number}
                     answer={state.checkpoints[number] ?? ""}
                     readingComplete={state.readingComplete}
-                    onBack={scene === 3 ? () => setSegmentNumber(Math.max(2, number - 1)) : undefined}
                     onSave={(answer) => {
                       const result = saveCheckpoint(state, number, answer);
                       if (!result.ok) return result.error;
@@ -280,7 +290,7 @@ export function ChapterTwoPage() {
               </div>
             );
           }
-          case 4:
+          case 5:
             return (
               <div className="library-layout">
                 <Dialogue lines={infographicLines} stage aboveFrame index={context.lineIndex} onIndexChange={context.setLineIndex} active={context.active} />
@@ -293,7 +303,7 @@ export function ChapterTwoPage() {
                 </div>
               </div>
             );
-          case 5:
+          case 6:
             return (
               <div className="library-layout">
                 <Dialogue lines={[{ speaker: "bijak", text: "Bandingkan pikiran awalmu dengan cerita. Pilih sendiri apakah tebakanmu tepat atau perlu diperbaiki." }]} aboveFrame active={context.active} />
@@ -341,7 +351,7 @@ export function ChapterTwoPage() {
                 </div>
               </div>
             );
-          case 6:
+          case 7:
             return (
               <div className="library-layout library-detective">
                 <div className="library-board library-tools">
@@ -379,7 +389,7 @@ export function ChapterTwoPage() {
                 </div>
               </div>
             );
-          case 7:
+          case 8:
             return (
               <div className="library-layout">
                 <Dialogue lines={[{ speaker: "bijak", text: "Seret kartu sebab ke akibatnya. Kamu juga bisa memilih sebab, lalu ketuk akibat yang cocok." }]} aboveFrame active={context.active} />
@@ -483,7 +493,7 @@ export function ChapterTwoPage() {
         onClose={() => {
           setViewerOpen(false);
           showZoom(1);
-          if (state.scene === 4 && !state.infographicSeen) save(seeInfographic(state));
+          if (state.scene === 5 && !state.infographicSeen) save(seeInfographic(state));
         }}
         className="game-dialog chapter-dialog library-viewer"
         labelledBy="library-infographic-title"

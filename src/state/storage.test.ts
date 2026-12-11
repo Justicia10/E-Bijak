@@ -43,6 +43,25 @@ describe("penyimpanan lokal", () => {
     expect(student.quiz).toEqual(newStudent("Siti", "5A").quiz);
   });
 
+  it("progres Bab 2 versi 8 tahap dipindahkan ke 9 tahap (Segmen 1, 2, 3 terpisah)", () => {
+    const raw = JSON.stringify({
+      schemaVersion: SCHEMA_VERSION,
+      activeId: "siti|5a",
+      students: {
+        "siti|5a": {
+          nama: "Siti",
+          kelas: "5A",
+          chapterTwo: { scene: 5, unlockedScene: 6, checkpoints: { 1: "a", 2: "b" }, readingComplete: true, story: "misteri-bau-kantin" },
+        },
+      },
+    });
+    const chapterTwo = parseState(raw).students["siti|5a"].chapterTwo;
+    expect(chapterTwo.scene).toBe(6);
+    expect(chapterTwo.unlockedScene).toBe(7);
+    expect(chapterTwo.checkpoints).toEqual({ 1: "a", 2: "b" });
+    expect(chapterTwo.story).toBe("misteri-bau-kantin-3seg");
+  });
+
   it("memakai satu kunci dengan namespace", () => {
     expect(STORAGE_KEY).toMatch(/^ebijak:/);
   });

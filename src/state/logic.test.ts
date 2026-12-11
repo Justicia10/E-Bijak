@@ -37,19 +37,22 @@ describe("Bab 2", () => {
     const saved = saveCheckpoint(state, 1, "Mereka memakai sarung tangan");
     if (!saved.ok) throw new Error(saved.error);
     state = { ...saved.state, scene: 3, unlockedScene: 3 };
-    expect(finishReading(state).ok).toBe(false);
+    expect(navigateChapterTwo(state, 4, "tebakan").ok).toBe(false);
     const second = saveCheckpoint(state, 2, "Mereka membuat poster");
     if (!second.ok) throw new Error(second.error);
-    state = second.state;
+    const toThird = navigateChapterTwo(second.state, 4, "tebakan");
+    if (!toThird.ok) throw new Error(toThird.error);
+    state = toThird.state;
+    expect(state.scene).toBe(4);
     const read = finishReading(state);
     expect(read.ok).toBe(true);
 
-    state = { ...state, scene: 6, readingComplete: true };
+    state = { ...state, scene: 7, readingComplete: true };
     expect(highlight(state, "explicit", "p1a").correct).toBe(false);
     state = highlight(state, "explicit", "p2b").state;
     state = highlight(state, "implicit", "p4b").state;
 
-    state = { ...state, scene: 7 };
+    state = { ...state, scene: 8 };
     expect(matchPair(state, "bau", "label").correct).toBe(false);
     for (const key of ["bau", "label", "b3"]) state = matchPair(state, key, key).state;
     state = { ...state, infographicSeen: true, verification: { status: "confirmed", explanation: "" } };

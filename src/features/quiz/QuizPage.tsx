@@ -136,7 +136,7 @@ export function QuizPage() {
             ✓ {locked.size} soal sudah benar dan tersimpan. Perbaiki {quiz.questions.length - locked.size} soal lagi. Petunjuknya sudah dibuka untukmu.
           </p>
         ) : (
-          <p className="quiz-intro">Baca soal dengan teliti, lalu pilih satu jawaban. Jawabanmu langsung diperiksa dan tidak bisa diganti. Bingung? Tekan <strong>Petunjuk</strong> dulu.</p>
+          <p className="quiz-intro">Uji pemahamanmu! Jawab 10 pertanyaan dengan teliti untuk meraih nilai minimal {quiz.passingScore} dan membuka lencana serta Sertifikat Anak BIJAK. Jawabanmu langsung diperiksa. Bingung? Tekan <strong>Petunjuk</strong> dulu.</p>
         )}
 
         <div className="quiz-progress" aria-label={`${answeredCount} dari ${quiz.questions.length} soal dijawab`}>
@@ -244,15 +244,15 @@ export function QuizPage() {
 
         <nav className="quiz-nav" aria-label="Navigasi soal">
           <button type="button" className="chapter-button" disabled={index === 0} onClick={() => go(index - 1)}>
-            ‹ Sebelumnya
+            ‹ Soal Sebelumnya
           </button>
           {index < lastIndex ? (
             <button type="button" className="chapter-button primary" onClick={() => go(index + 1)}>
-              Selanjutnya ›
+              Soal Berikutnya ›
             </button>
           ) : (
             <button type="button" className="chapter-button primary" onClick={submit}>
-              Lihat Hasil
+              Kirim Jawaban &amp; Lihat Hasil
             </button>
           )}
         </nav>
@@ -265,20 +265,20 @@ export function QuizPage() {
 
       <GameDialog open={retryOpen} onClose={() => setRetryOpen(false)} className="game-dialog quiz-retry" labelledBy="quiz-retry-title" describedBy="quiz-retry-text">
         <img className="quiz-retry-art" src={asset("assets/chapter-1/characters/bijak-peek.png")} alt="" />
-        <h2 id="quiz-retry-title">Hampir Berhasil!</h2>
+        <h2 id="quiz-retry-title">Tetap semangat, {student!.nama}!</h2>
         <p id="quiz-retry-text">
-          Kamu menjawab benar <strong>{correctCount} dari {quiz.questions.length}</strong> soal (skor {state.score}). Butuh skor {quiz.passingScore} untuk membuka Jurnal Aku Anak BIJAK.
+          Kamu sudah berusaha dengan baik. Kamu menjawab benar <strong>{correctCount} dari {quiz.questions.length}</strong> soal (skor {state.score}). Butuh skor {quiz.passingScore} untuk membuka Jurnal Aku Anak BIJAK.
         </p>
         <p className="quiz-retry-tip">
           Jawaban yang sudah benar tetap tersimpan. Kamu cukup memperbaiki soal nomor{" "}
           <strong>{wrongIndexes(state.answers).map((item) => item + 1).join(", ")}</strong> dengan bantuan petunjuk.
         </p>
         <div className="chapter-actions">
-          <button type="button" className="chapter-button" onClick={() => { setRetryOpen(false); leaveScene(() => navigate("/petualangan")); }}>
+          <button type="button" className="chapter-button quiz-retry-material" onClick={() => { setRetryOpen(false); leaveScene(() => navigate("/petualangan")); }}>
             Ulangi Materi
           </button>
-          <button type="button" className="chapter-button primary" onClick={fixWrong}>
-            Perbaiki Soal yang Keliru
+          <button type="button" className="chapter-button primary quiz-retry-again" onClick={fixWrong}>
+            Ulangi Kuis (Perbaiki Soal Keliru)
           </button>
         </div>
       </GameDialog>

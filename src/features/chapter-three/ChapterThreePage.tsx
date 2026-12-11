@@ -101,7 +101,7 @@ function ActionCase({ scenario, result, onChoose, onReason }: CaseProps) {
               </ul>
             </details>
             <fieldset>
-              <legend>Mengapa aksi itu tepat? Pilih atau tulis alasanmu.</legend>
+              <legend>Mengapa kamu memilih aksi ini berdasarkan cerpen &amp; infografis Bab 2? Pilih atau tulis alasanmu.</legend>
               {scenario.reasons.map((reason) => (
                 <label key={reason}>
                   <input type="radio" name={`reason-${scenario.id}`} value={reason} checked={reasonChoice === reason} onChange={() => setReasonChoice(reason)} />
@@ -203,6 +203,7 @@ export function ChapterThreePage() {
       scene={state.scene}
       worldFor={worldUrl}
       stageDialogueLength={(scene) => (scene === 1 ? chapterThree.welcome.length : 0)}
+      nextLabel={(scene) => (scene === 2 || scene === 3 ? "Skenario Berikutnya" : undefined)}
       stageTitle={(scene) => {
         const scenario = scenarioForScene(scene);
         if (scenario) return `${chapterThree.stages[scene - 1]} — ${scenario.title}`;

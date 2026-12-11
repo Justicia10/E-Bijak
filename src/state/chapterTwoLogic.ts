@@ -34,25 +34,28 @@ export function activitiesComplete(state: ChapterTwoState, prediction: string | 
 }
 
 function withCompletion(state: ChapterTwoState, prediction: string | null): ChapterTwoState {
-  if (state.scene === 8 && !state.completed && activitiesComplete(state, prediction)) {
+  if (state.scene === 9 && !state.completed && activitiesComplete(state, prediction)) {
     return { ...state, completed: true };
   }
   return state;
 }
 
 function forwardError(scene: number, state: ChapterTwoState, prediction: string | null): string | null {
+  // Tahap: 1 sambutan, 2-4 Segmen 1-3, 5 infografis, 6 cek tebakan, 7 stabilo, 8 sebab-akibat, 9 ringkasan.
   switch (scene) {
     case 3:
-      return state.checkpoints[1] ? null : "Simpan tebakan untuk bagian pertama dulu.";
+      return state.checkpoints[1] ? null : "Simpan tebakan untuk Segmen 1 dulu.";
     case 4:
-      return state.readingComplete ? null : "Selesaikan bacaan dulu.";
+      return state.checkpoints[2] ? null : "Simpan tebakan untuk Segmen 2 dulu.";
     case 5:
-      return state.infographicSeen ? null : "Buka dan amati infografis dulu.";
+      return state.readingComplete ? null : "Selesaikan bacaan dulu.";
     case 6:
-      return !prediction || state.verification ? null : "Bandingkan dan simpan hasil cek tebakanmu dulu.";
+      return state.infographicSeen ? null : "Buka dan amati infografis dulu.";
     case 7:
-      return evidenceCount(state) === evidenceKinds.length ? null : "Temukan bukti yang tepat dengan kedua stabilo dulu.";
+      return !prediction || state.verification ? null : "Bandingkan dan simpan hasil cek tebakanmu dulu.";
     case 8:
+      return evidenceCount(state) === evidenceKinds.length ? null : "Temukan bukti yang tepat dengan kedua stabilo dulu.";
+    case 9:
       return Object.keys(state.pairs).length === pairKeys.length ? null : "Hubungkan semua pasangan sebab dan akibat dulu.";
     default:
       return null;
@@ -74,7 +77,7 @@ export function navigateChapterTwo(state: ChapterTwoState, scene: number, predic
 
 export function saveCheckpoint(state: ChapterTwoState, segment: number, answer: string): Result<ChapterTwoState> {
   const valid =
-    state.scene === (segment === 1 ? 2 : 3) &&
+    state.scene === segment + 1 &&
     segment >= 1 &&
     segment < chapterTwo.segmentCount &&
     (segment === 1 || Boolean(state.checkpoints[segment - 1]));
@@ -85,14 +88,14 @@ export function saveCheckpoint(state: ChapterTwoState, segment: number, answer: 
 }
 
 export function finishReading(state: ChapterTwoState): Result<ChapterTwoState> {
-  if (state.scene !== 3 || Object.keys(state.checkpoints).length < chapterTwo.segmentCount - 1) {
+  if (state.scene !== 4 || Object.keys(state.checkpoints).length < chapterTwo.segmentCount - 1) {
     return fail("Selesaikan semua bagian dan tebakan bacaan dulu.");
   }
   return { ok: true, state: { ...state, readingComplete: true } };
 }
 
 export function seeInfographic(state: ChapterTwoState): ChapterTwoState {
-  return state.scene === 4 ? { ...state, infographicSeen: true } : state;
+  return state.scene === 5 ? { ...state, infographicSeen: true } : state;
 }
 
 export function verifyPrediction(
@@ -100,7 +103,7 @@ export function verifyPrediction(
   prediction: string | null,
   verification: Verification,
 ): Result<ChapterTwoState> {
-  if (state.scene !== 5 || !prediction) return fail("Simpan tebakan awal di Bab 1 dulu.");
+  if (state.scene !== 6 || !prediction) return fail("Simpan tebakan awal di Bab 1 dulu.");
   const explanation = verification.explanation.trim().slice(0, 1000);
   if (verification.status === "revised" && !explanation) return fail("Tulis perbaikan atau penjelasanmu dulu.");
   return {
@@ -120,7 +123,7 @@ export interface HighlightResult {
 }
 
 export function highlight(state: ChapterTwoState, kind: EvidenceKind, sentence: string): HighlightResult {
-  if (state.scene !== 6 || state.completed || !sentenceIds.includes(sentence)) return { state };
+  if (state.scene !== 7 || state.completed || !sentenceIds.includes(sentence)) return { state };
   if (state.highlights[kind] === sentence) {
     const highlights = { ...state.highlights };
     delete highlights[kind];
@@ -133,7 +136,7 @@ export function highlight(state: ChapterTwoState, kind: EvidenceKind, sentence: 
 }
 
 export function matchPair(state: ChapterTwoState, cause: string, effect: string): { state: ChapterTwoState; correct: boolean; hint?: string } {
-  if (state.scene !== 7 || !chapterTwo.pairs[cause] || !chapterTwo.pairs[effect]) return { state, correct: false };
+  if (state.scene !== 8 || !chapterTwo.pairs[cause] || !chapterTwo.pairs[effect]) return { state, correct: false };
   if (cause === effect) return { state: { ...state, pairs: { ...state.pairs, [cause]: effect } }, correct: true };
   return {
     state,

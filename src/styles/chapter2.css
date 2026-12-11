@@ -14,6 +14,7 @@
 .chapter-two[data-current-scene="6"] { --world: var(--library-6, var(--library-placeholder)); }
 .chapter-two[data-current-scene="7"] { --world: var(--library-7, var(--library-placeholder)); }
 .chapter-two[data-current-scene="8"] { --world: var(--library-8, var(--library-placeholder)); }
+.chapter-two[data-current-scene="9"] { --world: var(--library-9, var(--library-placeholder)); }
 .chapter-two::after { content: none; }
 .chapter-two .chapter-heading p { background: var(--library-blue); border-color: #50748b; }
 .chapter-two .scene-title { color: #17394e; }

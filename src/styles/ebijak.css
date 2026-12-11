@@ -544,7 +544,7 @@ html { font-size: clamp(16px, calc(0.5vw + 0.55vh + 5px), 19px); }
    bisa digulir di dalam halaman sehingga tidak pernah keluar dari kertas. */
 @media (min-width: 921px) {
   .storybook-chapter.chapter-two .chapter-scene .library-book {
-    height: min(calc(100dvh - 270px), 620px);
+    height: min(calc(100dvh - 236px), 640px);
     min-height: 0;
     grid-template-rows: minmax(0, 1fr);
     align-items: stretch;
@@ -622,3 +622,53 @@ html { font-size: clamp(16px, calc(0.5vw + 0.55vh + 5px), 19px); }
 }
 .storybook-chapter .chapter-scene .reading-aside .pronunciation summary::before { content: "▸"; margin-right: 8px; transition: transform .15s; }
 .storybook-chapter .chapter-scene .reading-aside .pronunciation details[open] summary::before { transform: rotate(90deg); }
+
+/* Bab 2: penunjuk alur baca Segmen 1 → Segmen 2 → Segmen 3 → Infografis (sesuai storyboard L-05). */
+.segment-steps { display: flex; justify-content: center; flex-wrap: wrap; gap: 6px; margin: 0 auto 8px; padding: 0; list-style: none; counter-reset: none; }
+.segment-steps li { position: relative; padding: 5px 14px; border: 2px solid #e2cf9f; border-radius: 999px; background: #fffaecee; color: #5b5140; font-size: .92rem; font-weight: 700; line-height: 1.2; }
+.segment-steps li + li::before { content: "›"; position: absolute; left: -9px; top: 50%; transform: translateY(-50%); color: #fff5d9; font-weight: 800; text-shadow: 0 1px 2px #0006; }
+.segment-steps li[data-state="current"] { border-color: #e0a33a; background: #f6cf6b; color: #3b2a10; }
+.segment-steps li[data-state="done"] { border-color: #8fbf8a; background: #e5f3dd; color: #24502f; }
+.segment-steps li[data-state="done"]::after { content: " ✓"; }
+.library-segment-label { white-space: nowrap; display: inline-block; margin-bottom: 2px; padding: 1px 10px; border-radius: 999px; background: #f2d487; color: #4a381b; font-size: .8rem; font-weight: 800; }
+
+/* Bab 2 cerita: teks di halaman kiri (bisa digulir), gambar + Jeda Prediksi di halaman kanan. */
+@media (min-width: 921px) {
+  .chapter-two .library-book.story-spread .story-text-page .library-passage { flex: 1 1 auto; min-height: 0; overflow-y: auto; }
+  .chapter-two .library-book.story-spread .story-text-page .library-passage > p { font-size: clamp(1.02rem, 1.15vw, 1.2rem); line-height: 1.6; }
+  .chapter-two .library-book.story-spread .story-task-page { gap: 10px; }
+  .chapter-two .library-book.story-spread .story-task-page .library-story-art { flex: 1 1 auto; min-height: 90px; height: 0; border-radius: 12px; object-fit: cover; }
+  .chapter-two .library-book.story-spread .library-checkpoint textarea { min-height: 64px; }
+}
+.chapter-two .library-book.story-spread .library-checkpoint strong { display: block; margin-bottom: 6px; }
+@media (min-width: 921px) {
+  .chapter-two .library-book.story-spread .story-task-page { overflow-y: auto; scrollbar-width: thin; }
+  .chapter-two .library-book.story-spread .story-task-page .library-story-art { min-height: 70px; }
+  .chapter-two .library-book.story-spread .library-checkpoint { flex: none; }
+  .chapter-two .library-book.story-spread .library-checkpoint .chapter-actions { margin-top: 6px; }
+}
+@media (min-width: 921px) and (max-height: 700px) {
+  .chapter-two .library-book.story-spread:not(.is-final) .story-task-page .library-story-art { display: none; }
+  .chapter-two .library-book.story-spread .library-checkpoint strong { font-size: .92rem; line-height: 1.35; }
+  .chapter-two .library-book.story-spread .library-checkpoint textarea { min-height: 46px; }
+}
+
+/* Bab 1 "Tebak Isi Bacaan!": tiga kolom pendek + tingkat keyakinan (storyboard L-04). */
+.prediction-fields { display: grid; gap: 8px; margin: 6px 0 8px; }
+.prediction-field { display: grid; gap: 3px; font-weight: 700; font-size: .95rem; color: #2b3a2e; }
+.prediction-field textarea { min-height: 0 !important; height: auto; padding: 6px 10px; font-size: .98rem; line-height: 1.35; resize: vertical; }
+.prediction-confidence { display: flex; flex-wrap: wrap; gap: 6px; margin: 2px 0 0; padding: 0; border: 0; }
+.prediction-confidence legend { width: 100%; margin-bottom: 4px; padding: 0; font-weight: 700; font-size: .95rem; color: #2b3a2e; }
+.prediction-confidence label { display: flex; align-items: center; gap: 6px; min-height: 40px; padding: 4px 12px; border: 2px solid #e2cf9f; border-radius: 999px; background: #fffaf0; cursor: pointer; font-weight: 600; font-size: .95rem; }
+.prediction-confidence label:has(input:checked) { border-color: #4f895f; background: #e5f3dd; }
+.prediction-confidence input { width: 18px; height: 18px; accent-color: #4f895f; }
+[data-original-prediction] { white-space: pre-line; }
+/* L-09: tombol oranye [Ulangi Materi] dan hijau [Ulangi Kuis]. */
+.quiz-retry .chapter-button.quiz-retry-material { border-color: #c9772a; background: linear-gradient(#f6b46a, #e8913f); color: #3a1f05; }
+.quiz-retry .chapter-button.quiz-retry-again { border-color: #3e7a4d; background: linear-gradient(#7cc48a, #4f9b5f); color: #0f2b17; }
+.storybook-chapter .chapter-scene .prediction-card .prediction-confidence { display: flex; flex-wrap: nowrap; gap: 6px; }
+.storybook-chapter .chapter-scene .prediction-card .prediction-confidence label { flex: 1 1 0; width: auto; min-width: 0; margin: 0; justify-content: center; white-space: nowrap; font-size: .9rem; padding: 4px 8px; }
+.storybook-chapter .chapter-scene .prediction-card .prediction-field textarea { min-height: 0; height: 2.6em; margin: 0; }
+.storybook-chapter .chapter-scene .prediction-card .prediction-fields { gap: 6px; }
+.storybook-chapter .chapter-scene .prediction-card #prediction-prompt { margin: 0 0 4px; }
+.storybook-chapter .chapter-scene .prediction-card button[type="submit"] { min-height: 48px; padding: 8px 26px; font-size: 1.05rem; }

@@ -36,6 +36,8 @@ interface ChapterFrameProps {
   simpleIcons?: boolean;
   /** Nama tahap untuk judul h2 bila berbeda dari `stages`, misalnya "Ringkasan Misi Kedua". */
   stageTitle?: (scene: number) => string;
+  /** Teks tombol maju bila berbeda dari "Selanjutnya", misalnya "Lanjut Segmen". */
+  nextLabel?: (scene: number) => string | undefined;
   /** Elemen tambahan di dalam <main>, misalnya umpan balik atau dialog. */
   children?: ReactNode;
   /** Dipanggil setiap tahap berganti (untuk menghentikan suara/video). */
@@ -271,7 +273,7 @@ export function ChapterFrame(props: ChapterFrameProps) {
         </button>
         {shown < total ? (
           <button type="button" className="chapter-button primary" disabled={disabled} onClick={() => move(1)}>
-            <span>{dialoguePending ? "Lanjutkan Dialog" : "Selanjutnya"}</span> <span aria-hidden="true">›</span>
+            <span>{dialoguePending ? "Lanjutkan Dialog" : (props.nextLabel?.(shown) ?? "Selanjutnya")}</span> <span aria-hidden="true">›</span>
           </button>
         ) : (
           <Link className="chapter-button primary" data-finish-next="" to={finish.to} onClick={leave(finish.to)}>
