@@ -5,7 +5,8 @@ import type { ContentStatus } from "../types";
 // tersurat/tersirat, dan penerapan nilai lingkungan, tetapi soalnya belum disediakan penyusun. Soal di bawah adalah draf
 // berdasarkan cerpen "Misteri Bau di Belakang Kantin" dan infografis 3 warna, dengan sebaran sesuai storyboard L-07
 // (kosakata 2, tersurat/tersirat 4, sebab-akibat 2, nilai/tindakan 2), dan perlu ditinjau guru. Ambang lulus 75.
-// Soal dibuat pendek dengan tiga pilihan, dan tiap soal punya petunjuk yang mengingatkan isi bacaan,
+// Soal pilihan ganda memakai empat pilihan A/B/C/D sesuai storyboard (pilihan D dibuat jelas keliru supaya tetap mudah),
+// dan tiap soal punya petunjuk yang mengingatkan isi bacaan,
 // supaya siswa tidak perlu membaca ulang semua bab untuk menemukan jawabannya.
 
 export interface QuizOption {
@@ -37,6 +38,7 @@ const kinds: QuizOption[] = [
   { id: "a", text: "Organik" },
   { id: "b", text: "Anorganik" },
   { id: "c", text: "B3 (berbahaya)" },
+  { id: "d", text: "Bukan sampah" },
 ];
 
 export const quiz = {
@@ -65,6 +67,7 @@ export const quiz = {
         { id: "a", text: "orang yang memilah" },
         { id: "b", text: "kegiatan memilah" },
         { id: "c", text: "tempat memilah" },
+        { id: "d", text: "alat untuk menyapu" },
       ],
       answer: "b",
       hint: "Di cerita, Sari mengajak: “Ayo kita lakukan pemilahan sekarang juga!” Apa yang mereka lakukan setelah itu?",
@@ -79,6 +82,7 @@ export const quiz = {
         { id: "a", text: "Kucing mengais karung sampah" },
         { id: "b", text: "Sisa makanan dan kulit pisang membusuk bercampur botol plastik" },
         { id: "c", text: "Truk sampah datang terlalu pagi" },
+        { id: "d", text: "Ada bunga yang mekar di taman" },
       ],
       answer: "b",
       hint: "Di segmen 1 tertulis: “Bau busuk muncul karena sisa makanan dan kulit pisang di dalam tong besar …”",
@@ -93,6 +97,7 @@ export const quiz = {
         { id: "a", text: "Agar warga sekolah tidak salah membuang sampah lagi" },
         { id: "b", text: "Agar tong terlihat lebih berat" },
         { id: "c", text: "Agar lalat datang ke tong" },
+        { id: "d", text: "Agar tong tidak bisa dibuka" },
       ],
       answer: "a",
       hint: "Ingat masalahnya: label tong sudah pudar, jadi murid-murid bingung membuang sampah ke mana.",
@@ -108,6 +113,7 @@ export const quiz = {
         { id: "a", text: "Hijau" },
         { id: "b", text: "Kuning" },
         { id: "c", text: "Merah" },
+        { id: "d", text: "Tidak perlu dibuang" },
       ],
       answer: "c",
       hint: "Benda ini termasuk B3 (berbahaya dan beracun). Warna tongnya sama dengan warna tanda bahaya.",
@@ -122,6 +128,7 @@ export const quiz = {
         { id: "a", text: "malas bekerja" },
         { id: "b", text: "ingin cepat pulang" },
         { id: "c", text: "berhati-hati menjaga keselamatan" },
+        { id: "d", text: "ingin bermain sampah" },
       ],
       answer: "c",
       hint: "Setelah itu, mereka meminta sarung tangan karet dan penjepit sampah. Untuk apa alat itu?",
@@ -136,6 +143,7 @@ export const quiz = {
         { id: "a", text: "cepat kering dan wangi" },
         { id: "b", text: "berbau tajam dan mengundang lalat" },
         { id: "c", text: "berubah menjadi botol baru" },
+        { id: "d", text: "hilang dengan sendirinya" },
       ],
       answer: "b",
       hint: "Ingat bau yang dicium Sari dan lalat yang berkerumun di belakang kantin.",
@@ -162,6 +170,7 @@ export const quiz = {
         { id: "a", text: "Membiarkannya saja" },
         { id: "b", text: "Mengingatkannya dengan ramah bahwa botol masuk tong kuning" },
         { id: "c", text: "Memarahinya di depan kelas" },
+        { id: "d", text: "Ikut membuang botol ke tong hijau" },
       ],
       answer: "b",
       hint: "Pilih cara yang baik dan sopan, seperti Sari dan Raka yang membantu warga sekolah.",
@@ -176,6 +185,7 @@ export const quiz = {
         { id: "a", text: "Mengambilnya dengan tangan kosong" },
         { id: "b", text: "Membiarkan teman-teman menginjaknya" },
         { id: "c", text: "Memberi tahu guru atau petugas, lalu memakai penjepit" },
+        { id: "d", text: "Melemparnya ke selokan" },
       ],
       answer: "c",
       hint: "Ingat infografis tong merah: “Jangan disentuh dengan tangan kosong!”",

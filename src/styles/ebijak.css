@@ -672,3 +672,35 @@ html { font-size: clamp(16px, calc(0.5vw + 0.55vh + 5px), 19px); }
 .storybook-chapter .chapter-scene .prediction-card .prediction-fields { gap: 6px; }
 .storybook-chapter .chapter-scene .prediction-card #prediction-prompt { margin: 0 0 4px; }
 .storybook-chapter .chapter-scene .prediction-card button[type="submit"] { min-height: 48px; padding: 8px 26px; font-size: 1.05rem; }
+
+/* Tombol Dengarkan (narasi audio) dan tambahan L-06 / L-09. */
+.listen-button { display: inline-flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px; }
+.listen-button small { font-size: .8rem; color: #6b5a3a; }
+.opening-guide .listen-button { margin-top: 4px; }
+.opening-guide.is-compact .listen-button { grid-column: 1 / -1; justify-content: flex-start; }
+.action-feedback .action-value { display: block; margin-top: 6px; font-style: normal; font-weight: 700; color: #24502f; }
+.quiz-retry { max-width: 520px; }
+.quiz-retry .quiz-retry-art { width: min(100%, 260px); height: auto; aspect-ratio: 16 / 10; object-fit: cover; border-radius: 16px; }
+.quiz-retry-score { margin: 4px 0; font-size: 1.1rem; }
+.quiz-retry-score span { color: #6b5a3a; font-size: .9rem; }
+.quiz-retry-topics { margin: 10px 0; padding: 8px 12px; border-radius: 12px; background: #fff3d6; text-align: left; font-size: .95rem; }
+.quiz-retry-topics ul { margin: 4px 0 0; padding-left: 20px; }
+.quiz-retry .listen-button { margin: 4px 0 6px; }
+.quiz-retry .quiz-retry-fix { display: block; margin: 10px auto 0; font-size: .9rem; }
+.reflection-banner .listen-button { justify-content: flex-start; margin-top: 4px; }
+/* Bab 3: setelah aksi terbaik dipilih, gambar situasi dipendekkan agar kotak alasan muat tanpa mengecilkan buku. */
+@media (min-width: 921px) {
+  .action-situation:has(.action-reason) .action-scene { min-height: 0; height: clamp(110px, 17dvh, 150px); }
+  .action-situation:has(.action-reason) .action-items li { width: 74px; padding: 4px; }
+  .action-situation:has(.action-reason) .action-items img { width: 40px; height: 40px; }
+  .action-situation:has(.action-reason) .action-text { display: none; }
+}
+/* L-09: pop-up remedial muat di layar laptop. */
+.quiz-retry .quiz-retry-art { max-height: 18dvh; width: auto; max-width: 240px; }
+.quiz-retry h2 { margin: 6px 0 2px; }
+.quiz-retry-topics ul { columns: 2; column-gap: 18px; font-size: .88rem; }
+@media (max-width: 560px) { .quiz-retry-topics ul { columns: 1; } }
+@media (min-width: 921px) {
+  .storybook-chapter .chapter-scene .storybook-spread.action-case { height: min(calc(100dvh - 280px), 560px); min-height: 0; grid-template-rows: minmax(0, 1fr); align-items: stretch; }
+  .storybook-chapter .chapter-scene .storybook-spread.action-case > .action-page { min-height: 0; overflow-y: auto; scrollbar-width: thin; scrollbar-color: #b99a66 transparent; padding-right: 6px; }
+}

@@ -21,9 +21,11 @@ export function onAnswer(listener: Listener): () => void {
 }
 
 /** Tampilkan ✓ "Yeay!" bila benar, atau ✗ "Tetot!" bila belum tepat. */
-export function showAnswer(correct: boolean): void {
-  if (correct) playYeay();
-  else playTetot();
+export function showAnswer(correct: boolean, sound = true): void {
+  if (sound) {
+    if (correct) playYeay();
+    else playTetot();
+  }
   counter += 1;
   const event = { id: counter, correct };
   listeners.forEach((listener) => listener(event));

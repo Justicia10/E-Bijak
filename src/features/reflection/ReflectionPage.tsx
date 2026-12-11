@@ -2,7 +2,8 @@ import { useEffect, useState, type CSSProperties, type FormEvent } from "react";
 import { Link, Navigate, useNavigate } from "react-router-dom";
 import { reflection } from "../../data/reflection";
 import { asset, cssUrl } from "../../lib/asset";
-import { leaveScene, motionEnabled, playCelebrate, playRetry, playTone } from "../../lib/scene";
+import { leaveScene, motionEnabled, playChime, playRetry, playTone, playYeay } from "../../lib/scene";
+import { ListenButton } from "../../components/ListenButton";
 import { passed } from "../../state/quizLogic";
 import { useSession } from "../../state/SessionContext";
 import type { ReflectionState } from "../../state/types";
@@ -24,7 +25,8 @@ export function ReflectionPage() {
 
   useEffect(() => {
     document.title = "Jurnal Aku Anak BIJAK | E-BIJAK";
-    if (allowed) playCelebrate();
+    // Storyboard L-08: tepuk tangan meriah saat layar terbuka.
+    if (allowed) playYeay();
   }, [allowed]);
 
   if (!allowed) return <Navigate to="/petualangan/misi/evaluasi-refleksi" replace />;
@@ -66,6 +68,8 @@ export function ReflectionPage() {
     setDownloading(true);
     try {
       await downloadCertificate({ nama: student!.nama, kelas: student!.kelas, score: score!, promises, date: formatDate(saved.savedAt) });
+      playChime();
+      setStatus("Sertifikat berhasil diunduh.");
     } catch {
       setStatus("Sertifikat belum bisa diunduh. Coba tombol Cetak lalu pilih Simpan sebagai PDF.");
     } finally {
@@ -91,6 +95,7 @@ export function ReflectionPage() {
             <p className="reflection-score">
               Skor Kamu: <strong>{score}</strong>
             </p>
+            <ListenButton text={reflection.voiceOver} />
           </div>
         </header>
 
@@ -188,7 +193,7 @@ export function ReflectionPage() {
                 {downloading ? "Menyiapkan…" : "Unduh Sertifikat"}
               </button>
               <button type="button" className="chapter-button" disabled={!saved.savedAt} onClick={() => window.print()}>
-                Cetak
+                Cetak Sertifikat
               </button>
               <button
                 type="button"
@@ -199,7 +204,7 @@ export function ReflectionPage() {
                   leaveScene(() => navigate("/petualangan"));
                 }}
               >
-                Selesai
+                Selesai / Beranda
               </button>
             </div>
             {saved.savedAt ? null : <p className="caption">Simpan jurnal dulu untuk membuka sertifikat.</p>}

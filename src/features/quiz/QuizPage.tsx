@@ -6,9 +6,10 @@ import { quiz } from "../../data/quiz";
 import { usePreferences } from "../../hooks/usePreferences";
 import { showAnswer } from "../../lib/answerFeedback";
 import { asset, cssUrl } from "../../lib/asset";
-import { leaveScene, playRetry, playTone } from "../../lib/scene";
+import { leaveScene, playDrumrollChime, playRetry, playTone } from "../../lib/scene";
+import { ListenButton } from "../../components/ListenButton";
 import { indonesianVoice, onVoicesChanged, speak, stopVoice } from "../../lib/speech";
-import { passed, resetQuiz, retryWrong, submitQuiz, unanswered, wrongIndexes } from "../../state/quizLogic";
+import { passed, resetQuiz, retryWrong, submitQuiz, topicsToReview, unanswered, wrongIndexes } from "../../state/quizLogic";
 import { useSession } from "../../state/SessionContext";
 
 const letters = ["A", "B", "C", "D"];
@@ -28,6 +29,7 @@ export function QuizPage() {
   const [hintsOpen, setHintsOpen] = useState<Record<string, boolean>>({});
   const [warning, setWarning] = useState("");
   const [retryOpen, setRetryOpen] = useState(false);
+  const [scoring, setScoring] = useState(false);
   const [voiceReady, setVoiceReady] = useState(() => Boolean(indonesianVoice()));
   const heading = useRef<HTMLHeadingElement>(null);
   const firstRender = useRef(true);
@@ -40,7 +42,6 @@ export function QuizPage() {
   const chosenCorrect = chosen === question.answer;
   // Saat memperbaiki, petunjuk soal yang keliru langsung dibuka.
   const hintShown = !answered && (hintsOpen[question.id] ?? fixing);
-  const correctCount = state.score === null ? 0 : quiz.questions.length - wrongIndexes(state.answers).length;
 
   useEffect(() => {
     document.title = "Bab 4 — Kuis Evaluasi | E-BIJAK";
@@ -86,13 +87,18 @@ export function QuizPage() {
     }
     const next = submitQuiz(state);
     update((record) => ({ ...record, quiz: next }));
-    if (passed(next.score)) {
-      playTone(659, 880);
-      leaveScene(() => navigate("/petualangan/refleksi"));
-    } else {
-      playRetry();
-      setRetryOpen(true);
-    }
+    // Storyboard L-07: drumroll/chime saat skor dihitung, lalu ke L-08 (lulus) atau pop-up L-09.
+    playDrumrollChime();
+    setScoring(true);
+    window.setTimeout(() => {
+      setScoring(false);
+      if (passed(next.score)) {
+        leaveScene(() => navigate("/petualangan/refleksi"));
+      } else {
+        playRetry();
+        setRetryOpen(true);
+      }
+    }, 1500);
   }
 
   function fixWrong() {
@@ -112,6 +118,8 @@ export function QuizPage() {
   }
 
   const lastIndex = quiz.questions.length - 1;
+  const retryMessage = `Kamu sudah berusaha dengan baik. Yuk, buka Daftar Isi untuk membaca ulang materinya sebentar atau coba kuisnya sekali lagi agar makin paham!`;
+  const reviewTopics = state.score === null ? [] : topicsToReview(state.answers);
 
   return (
     <main className="mission-scene quiz-scene" style={{ "--info-art": cssUrl(backdrop) } as CSSProperties} aria-labelledby="quiz-title">
@@ -251,8 +259,8 @@ export function QuizPage() {
               Soal Berikutnya ›
             </button>
           ) : (
-            <button type="button" className="chapter-button primary" onClick={submit}>
-              Kirim Jawaban &amp; Lihat Hasil
+            <button type="button" className="chapter-button primary" onClick={submit} disabled={scoring}>
+              {scoring ? "Menghitung skor…" : "Kirim Jawaban & Lihat Hasil"}
             </button>
           )}
         </nav>
@@ -264,23 +272,41 @@ export function QuizPage() {
       </section>
 
       <GameDialog open={retryOpen} onClose={() => setRetryOpen(false)} className="game-dialog quiz-retry" labelledBy="quiz-retry-title" describedBy="quiz-retry-text">
-        <img className="quiz-retry-art" src={asset("assets/chapter-1/characters/bijak-peek.png")} alt="" />
+        <img className="quiz-retry-art" src={asset("assets/kantin/sari-raka.webp")} alt="Sari dan Raka menyemangatimu." />
         <h2 id="quiz-retry-title">Tetap semangat, {student!.nama}!</h2>
-        <p id="quiz-retry-text">
-          Kamu sudah berusaha dengan baik. Kamu menjawab benar <strong>{correctCount} dari {quiz.questions.length}</strong> soal (skor {state.score}). Butuh skor {quiz.passingScore} untuk membuka Jurnal Aku Anak BIJAK.
+        <p className="quiz-retry-score">
+          Skor kamu saat ini: <strong>{state.score}</strong> <span>(butuh {quiz.passingScore})</span>
         </p>
-        <p className="quiz-retry-tip">
-          Jawaban yang sudah benar tetap tersimpan. Kamu cukup memperbaiki soal nomor{" "}
-          <strong>{wrongIndexes(state.answers).map((item) => item + 1).join(", ")}</strong> dengan bantuan petunjuk.
-        </p>
+        <p id="quiz-retry-text">{retryMessage}</p>
+        <ListenButton text={retryMessage} />
+        {reviewTopics.length ? (
+          <div className="quiz-retry-topics">
+            <strong>Materi yang perlu dipelajari kembali:</strong>
+            <ul>
+              {reviewTopics.map((topic) => (
+                <li key={topic}>{topic}</li>
+              ))}
+            </ul>
+          </div>
+        ) : null}
         <div className="chapter-actions">
-          <button type="button" className="chapter-button quiz-retry-material" onClick={() => { setRetryOpen(false); leaveScene(() => navigate("/petualangan")); }}>
+          <button
+            type="button"
+            className="chapter-button quiz-retry-material"
+            onClick={() => {
+              setRetryOpen(false);
+              leaveScene(() => navigate("/petualangan", { state: { daftarIsi: true } }));
+            }}
+          >
             Ulangi Materi
           </button>
-          <button type="button" className="chapter-button primary quiz-retry-again" onClick={fixWrong}>
-            Ulangi Kuis (Perbaiki Soal Keliru)
+          <button type="button" className="chapter-button primary quiz-retry-again" onClick={() => { setRetryOpen(false); restart(); }}>
+            Ulangi Kuis
           </button>
         </div>
+        <button type="button" className="quiz-text-button quiz-retry-fix" onClick={fixWrong}>
+          Atau perbaiki soal yang keliru saja (nomor {wrongIndexes(state.answers).map((item) => item + 1).join(", ")})
+        </button>
       </GameDialog>
     </main>
   );

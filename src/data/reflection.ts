@@ -12,7 +12,9 @@ export const reflection = {
     { id: "b3", icon: "🔋", text: "Aku memberi tahu orang dewasa jika menemukan sampah B3." },
     { id: "ajak", icon: "🤝", text: "Aku mengajak teman menjaga kebersihan kelas." },
   ],
-  drtaQuestion: "Apakah menebak isi bacaan dulu membantuku lebih paham?",
+  drtaQuestion: "Apakah menebak isi video dan bacaan terlebih dahulu membantuku lebih paham?",
+  /** Narasi audio L-08. */
+  voiceOver: "Selamat, Sahabat BIJAK! Kamu berhasil menuntaskan misteri dan menjadi Anak BIJAK. Yuk, isi jurnal refleksimu, tulis 1 sampai 3 janji aksimu, lalu cetak sertifikatmu!",
   drtaOptions: [
     { id: "sangat", icon: "😄", text: "Ya, sangat membantu" },
     { id: "sedikit", icon: "🙂", text: "Sedikit membantu" },

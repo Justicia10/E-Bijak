@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState, type CSSProperties, type FormEvent, type ReactNode } from "react";
+import { useCallback, useEffect, useRef, useState, type CSSProperties, type FormEvent, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { ChapterFrame } from "../../components/ChapterFrame";
 import { OpeningGuide } from "../../components/OpeningGuide";
@@ -7,7 +7,7 @@ import { chapterThree, type Scenario } from "../../data/chapterThree";
 import { sentenceText } from "../../data/chapterTwo";
 import { showAnswer } from "../../lib/answerFeedback";
 import { asset, cssUrl } from "../../lib/asset";
-import { playCelebrate, playTone } from "../../lib/scene";
+import { playBirdsong, playCelebrate, playSoftWarning, playTone } from "../../lib/scene";
 import { caseDone, chooseAction, navigateChapterThree, saveReason, scenarioForScene } from "../../state/chapterThreeLogic";
 import { useSession } from "../../state/SessionContext";
 import type { CaseResult, ChapterThreeState } from "../../state/types";
@@ -50,6 +50,16 @@ function ActionCase({ scenario, result, onChoose, onReason }: CaseProps) {
   const [ownReason, setOwnReason] = useState(savedReason && !savedIsOption ? savedReason : "");
   const [status, setStatus] = useState(savedReason ? "Alasan tersimpan." : "");
   const [play, setPlay] = useState(0);
+  const reasonRef = useRef<HTMLFormElement>(null);
+  const solved = Boolean(result?.solved);
+
+  // Saat aksi terbaik dipilih, gulirkan halaman ke kotak alasan supaya siswa melihatnya.
+  useEffect(() => {
+    // Ditunda sebentar agar animasi dampak (lingkungan bersih) sempat terlihat dulu.
+    if (!solved || savedReason) return;
+    const timer = window.setTimeout(() => reasonRef.current?.scrollIntoView?.({ block: "nearest", behavior: "smooth" }), 1800);
+    return () => window.clearTimeout(timer);
+  }, [solved, savedReason]);
 
   function submit(event: FormEvent) {
     event.preventDefault();
@@ -91,7 +101,7 @@ function ActionCase({ scenario, result, onChoose, onReason }: CaseProps) {
         </figure>
         <p className="action-text">{scenario.situation}</p>
         {result?.solved ? (
-          <form className="action-reason" onSubmit={submit}>
+          <form className="action-reason" onSubmit={submit} ref={reasonRef}>
             <details className="action-evidence">
               <summary>Lihat bukti dari bacaan Bab 2</summary>
               <ul>
@@ -154,6 +164,7 @@ function ActionCase({ scenario, result, onChoose, onReason }: CaseProps) {
         {chosen ? (
           <p className="action-feedback" data-impact={chosen.impact} role="status">
             <strong>{chosen.impact === "clean" ? "✓ Dampak baik" : "✗ Dampak buruk"}</strong> {chosen.explanation}
+            {chosen.value ? <em className="action-value">{chosen.value}</em> : null}
           </p>
         ) : (
           <p className="action-feedback" role="status">Pilih satu aksi untuk melihat dampaknya.</p>
@@ -217,7 +228,7 @@ export function ChapterThreePage() {
           return (
             <Book className="storybook-opening">
               <div className="storybook-opening-guide">
-                <OpeningGuide lines={chapterThree.welcome} index={context.lineIndex} />
+                <OpeningGuide lines={chapterThree.welcome} index={context.lineIndex} listen />
               </div>
               <figure className="storybook-opening-art">
                 <img src={asset("assets/adventure/environment/peta-sekolah.webp")} alt="Lingkungan sekolah yang akan dijaga bersama." />
@@ -229,7 +240,7 @@ export function ChapterThreePage() {
           return (
             <div className="action-layout">
               <aside className="action-guide">
-                <OpeningGuide lines={[{ speaker: scenario.guide, text: scenario.question }]} index={0} />
+                <OpeningGuide lines={[{ speaker: scenario.guide, text: scenario.question }]} index={0} listen />
               </aside>
               <ActionCase
                 scenario={scenario}
@@ -237,7 +248,11 @@ export function ChapterThreePage() {
                 onChoose={(actionId) => {
                   const next = chooseAction(state, scenario.id, actionId);
                   const action = scenario.actions.find((item) => item.id === actionId);
-                  showAnswer(action?.impact === "clean");
+                  const clean = action?.impact === "clean";
+                  // Storyboard L-06: kicau burung untuk lingkungan bersih, peringatan lembut untuk lingkungan tercemar.
+                  showAnswer(clean, false);
+                  if (clean) playBirdsong();
+                  else playSoftWarning();
                   save(next);
                 }}
                 onReason={(reason) => {

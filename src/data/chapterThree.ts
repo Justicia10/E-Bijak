@@ -15,6 +15,8 @@ export interface ActionOption {
   explanation: string;
   /** Gambar benda yang tampak pada animasi dampak. */
   objects: string[];
+  /** Nilai moral/keselamatan dari aksi terbaik (umpan balik teks L-06). */
+  value?: string;
 }
 
 export interface Scenario {
@@ -47,7 +49,8 @@ export const chapterThree = {
   welcome: [
     { speaker: "bijak", text: "Halo, Sahabat BIJAK! Di misi ini kamu akan memilih aksi untuk tiga masalah sampah: di kantin sekolah, di rumah, dan di taman sekolah." },
     { speaker: "bijak", text: "Ingat kembali cerpen “Misteri Bau di Belakang Kantin” dan infografis tong hijau, kuning, dan merah di Bab 2." },
-    { speaker: "bijak", text: "Setelah memilih, lihat dampaknya, lalu tuliskan alasanmu. Ayo mulai!" },
+    { speaker: "bijak", text: "Terapkan pengetahuanmu dari cerita dan infografis! Pilih tindakan memilah sampah yang paling tepat dan aman, lalu amati dampaknya." },
+    { speaker: "bijak", text: "Setelah memilih, tuliskan alasanmu, lalu tekan Skenario Berikutnya. Ayo mulai!" },
   ] as { speaker: CharacterId; text: string }[],
   scenarios: [
     {
@@ -68,6 +71,7 @@ export const chapterThree = {
           id: "pilah",
           label: "Sisa nasi dan kulit pisang ke tong hijau, botol plastik ke tong kuning.",
           impact: "clean",
+          value: "Nilai: bertanggung jawab dan peduli lingkungan sekolah.",
           explanation: "Tepat! Sampah organik bisa diolah menjadi kompos dan botol plastik bisa didaur ulang. Sampah tidak membusuk bercampur, jadi kantin tidak berbau.",
           objects: [],
         },
@@ -109,6 +113,7 @@ export const chapterThree = {
           id: "b3",
           label: "Minta bantuan orang tua, simpan keduanya di wadah tertutup bertanda B3, lalu serahkan ke tempat pengumpulan B3.",
           impact: "clean",
+          value: "Nilai: berhati-hati menjaga keselamatan diri dan keluarga.",
           explanation: "Tepat! Baterai bekas dan lampu neon termasuk sampah B3. Seperti Sari dan Raka yang memakai sarung tangan dan penjepit, kamu menjaga tangan tetap aman dan tanah tidak tercemar.",
           objects: [],
         },
@@ -150,6 +155,7 @@ export const chapterThree = {
           id: "pilah",
           label: "Daun kering ke tong hijau untuk dijadikan kompos, bungkus jajan plastik ke tong kuning.",
           impact: "clean",
+          value: "Nilai: peduli menjaga kebersihan dan keindahan taman sekolah.",
           explanation: "Tepat! Daun kering adalah sampah organik yang bisa menjadi kompos, dan plastik dipisahkan agar bisa didaur ulang. Taman jadi bersih dan rapi.",
           objects: [],
         },

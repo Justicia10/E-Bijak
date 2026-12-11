@@ -1,4 +1,5 @@
 import { characters } from "../data/characters";
+import { ListenButton } from "./ListenButton";
 import { asset } from "../lib/asset";
 import type { DialogueLine } from "../types";
 
@@ -10,13 +11,15 @@ interface OpeningGuideProps {
   pose?: string;
   /** Kelas tambahan, mis. "is-compact" untuk kartu petunjuk kecil di samping buku. */
   className?: string;
+  /** Tampilkan tombol Dengarkan untuk kalimat yang sedang tampil (narasi audio). */
+  listen?: boolean;
 }
 
 /**
  * Halaman kiri pembuka bab: maskot, papan nama, dan satu kalimat sapaan.
  * Tata letaknya sederhana (tumpuk ke bawah) agar selalu muat di halaman buku.
  */
-export function OpeningGuide({ lines, index, pose, className }: OpeningGuideProps) {
+export function OpeningGuide({ lines, index, pose, className, listen }: OpeningGuideProps) {
   const current = Math.min(Math.max(index, 0), lines.length - 1);
   const line = lines[current];
   const speaker = characters[line.speaker];
@@ -31,6 +34,7 @@ export function OpeningGuide({ lines, index, pose, className }: OpeningGuideProp
       <p className="opening-guide-text" key={current} aria-live="polite">
         {line.text}
       </p>
+      {listen ? <ListenButton text={line.text} /> : null}
       {lines.length > 1 ? (
         <ol className="opening-guide-steps" aria-label={`Kalimat ${current + 1} dari ${lines.length}`}>
           {lines.map((_, step) => (
