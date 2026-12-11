@@ -721,3 +721,56 @@ html { font-size: clamp(16px, calc(0.5vw + 0.55vh + 5px), 19px); }
 .pair-sentences ol { margin: 6px 0 0; padding-left: 1.3em; }
 .pair-sentences li + li { margin-top: 4px; }
 .pair-sentences mark { padding: 0 .25em; border-radius: 6px; background: #ffd98a; color: #4a2c00; font-weight: 800; }
+
+/* ===== Tampilan HP (≤ 620px) ===== */
+@media (max-width: 760px) {
+    /* L-01: logo + 4 tombol ikon tidak boleh melebarkan halaman. */
+    .landing-page .site-shell { overflow-x: clip; }
+    .landing-page .site-shell > * { min-width: 0; }
+    .landing-page .site-header { gap: 6px; }
+    .landing-page .landing-nav { gap: 5px; flex: none; }
+    .landing-page .nav-button { min-width: 40px; min-height: 40px; border-radius: 12px; }
+    .landing-page .brand { min-width: 0; }
+    .landing-page .brand small { display: none; }
+    .landing-page .intro { width: 100%; }
+}
+@media (max-width: 620px) {
+    /* L-02 Peta: HUD muat satu baris, pintasan tidak menutupi kartu misi. */
+    .adventure .controls { gap: 4px; }
+    .adventure .hud .icon-button { width: 40px; height: 40px; min-width: 40px; min-height: 40px; }
+    .adventure .hud .progress span { display: none; }
+    .adventure .hud .progress { min-width: 0; padding-inline: 8px; }
+    .adventure .mission-pin:nth-child(n) { padding-top: 62svh; }
+    .adventure .map-cast { bottom: 40%; }
+    .map-shortcuts { bottom: 56px; gap: 6px; }
+    .map-shortcuts .guide-button { min-height: 36px; padding: 4px 11px; font-size: .8rem; }
+    .map-shortcuts .map-start { flex-basis: 100%; min-height: 44px; justify-content: center; }
+    .adventure .guide { bottom: 10px; }
+}
+@media (max-width: 620px) {
+    /* Kotak nama siswa terlalu sempit di HP; nama sudah tampil di Beranda. */
+    .chapter-hud .chapter-student { display: none; }
+    /* Maskot di atas petunjuk cukup kecil supaya kegiatan langsung terlihat. */
+    .storybook-chapter.storybook-chapter.storybook-chapter .chapter-scene :not(.storybook-specialists) > .mascot-line[data-above-frame] .mascot-peek { width: auto; }
+    .storybook-chapter.storybook-chapter.storybook-chapter .chapter-scene :not(.storybook-specialists) > .mascot-line[data-above-frame] .mascot-peek img { max-height: 104px; width: auto; margin-inline: auto; }
+    .action-guide { padding: 10px 12px 12px; }
+    .action-guide .opening-guide-mascot { max-height: 92px; margin-bottom: -6px; }
+    /* Bab 1: formulir tebakan tidak boleh melebar. */
+    .storybook-chapter .chapter-scene .prediction-card .prediction-confidence { flex-wrap: wrap; }
+    .storybook-chapter .chapter-scene .prediction-card .prediction-confidence label { flex: 1 1 calc(50% - 6px); }
+    .prediction-card, .prediction-fields, .prediction-field textarea { min-width: 0; max-width: 100%; }
+    .storybook-garden .match-pictures .match-picture-label { font-size: 1rem; overflow-wrap: normal; hyphens: auto; }
+    /* Bab 2: urutan segmen satu baris. */
+    .segment-steps { gap: 4px; }
+    .segment-steps li { padding: 4px 9px; font-size: .8rem; }
+    .segment-steps li + li::before { left: -6px; }
+    /* Bab 2: kartu sebab-akibat tetap berbentuk kartu di HP. */
+    .chapter-two .storybook-activity .library-card:not(.is-matched):not(.is-drop-target):not([aria-pressed="true"]) {
+        background: linear-gradient(#fff9e8, #f2e3c1); border-color: #c6ac80; box-shadow: 0 3px #af9466;
+    }
+    .chapter-two .library-pairs { gap: 8px; }
+    .chapter-two .library-pairs .library-card { font-size: .86rem; }
+    .chapter-two .library-cause-art { display: none; }
+    /* Tombol bawah tidak terlipat dua baris. */
+    .chapter-nav .chapter-button { white-space: nowrap; font-size: .98rem; }
+}
