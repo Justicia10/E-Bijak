@@ -246,7 +246,7 @@ export function ChapterOnePage() {
     <ChapterFrame
       className="chapter-one storybook-chapter storybook-garden"
       style={style}
-      eyebrow="Direct & Predict"
+      eyebrow="Amati, Tebak, & Baca Fasih · Direct & Predict"
       title={chapterOne.title}
       stages={chapterOne.scenes}
       scene={state.scene}
@@ -260,7 +260,7 @@ export function ChapterOnePage() {
             return (
               <Book className="storybook-opening">
                 <div className="storybook-opening-guide">
-                  <OpeningGuide lines={chapterOne.dialogue.opening} pose={storybook("bijak-story.png")} index={context.lineIndex} />
+                  <OpeningGuide lines={chapterOne.dialogue.opening} pose={storybook("bijak-story.png")} index={context.lineIndex} listen />
                 </div>
                 <figure className="storybook-opening-art">
                   <img src={asset(storybook("opening-story.webp"))} alt="Dua murid duduk bersama di paviliun taman sekolah." width={840} height={1050} />

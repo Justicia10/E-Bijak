@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 import { useNavigate } from "react-router-dom";
 import { gsap } from "gsap";
 import { GameDialog } from "../../components/GameDialog";
+import { ListenButton } from "../../components/ListenButton";
 import { usePreferences } from "../../hooks/usePreferences";
 import { asset } from "../../lib/asset";
 import { MusicIcon } from "../../components/Settings";
@@ -27,7 +28,7 @@ export function LandingPage() {
     if (!root) return;
     const media = gsap.matchMedia();
     media.add("(prefers-reduced-motion: no-preference)", () => {
-      gsap.from(root.querySelectorAll(".brand, .topic, h1, .intro-copy, .student-form"), {
+      gsap.from(root.querySelectorAll(".brand, .topic, h1, .intro-subtitle, .intro-copy, .student-form"), {
         opacity: 0, y: 12, duration: 0.55, stagger: 0.075, clearProps: "opacity,transform",
       });
     });
@@ -178,21 +179,25 @@ export function LandingPage() {
 
         <main className="hero" id="beranda">
           <section className="intro" aria-labelledby="judul">
+            <div className="topic-row">
             <p className="topic">
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 4c-8 0-14 3-14 9a5 5 0 0 0 5 5c6 0 9-6 9-14ZM4 20l10-10" /></svg> Ayo Memilah Sampah!
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 4c-8 0-14 3-14 9a5 5 0 0 0 5 5c6 0 9-6 9-14ZM4 20l10-10" /></svg> Topik: Memilah Sampah
             </p>
+              <ListenButton text="Halo, Sahabat BIJAK! Siap memecahkan misteri sambil belajar memilah sampah bersama Sari dan Raka? Yuk, tulis namamu lalu klik Mulai Petualangan!" />
+            </div>
             <h1 id="judul">
               Baca, Pilah,
               <br />
               <span>Jaga Bumi!</span>
             </h1>
+            <p className="intro-subtitle">Bahan Ajar Digital Interaktif Bahasa Indonesia Kelas V SD</p>
             <p className="intro-copy">Selamat Datang di E-BIJAK! Mari baca dengan teliti, pilah sampahnya, dan jaga bumi kita!</p>
 
             <form className="student-form" id="petualangan" onSubmit={submit} noValidate>
               {error ? <p role="alert">{error}</p> : null}
               <div className="fields">
                 <label>
-                  Nama Siswa
+                  Nama Lengkap
                   <input id="nama" name="nama" type="text" placeholder="Tulis namamu" maxLength={60} value={nama} onChange={(event) => setNama(event.target.value)} required autoComplete="off" />
                 </label>
                 <label>

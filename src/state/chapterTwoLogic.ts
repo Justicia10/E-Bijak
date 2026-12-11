@@ -141,6 +141,6 @@ export function matchPair(state: ChapterTwoState, cause: string, effect: string)
   return {
     state,
     correct: false,
-    hint: `Baca paragraf ${chapterTwo.pairs[cause].paragraph} dan cari apa yang terjadi sesudah sebab itu.`,
+    hint: `Belum cocok. Baca lagi Segmen ${chapterTwo.pairs[cause].segment} (paragraf ${chapterTwo.pairs[cause].paragraph}) dan cari apa yang terjadi sesudah sebab itu.`,
   };
 }

@@ -117,6 +117,13 @@ export function playTone(frequency = 523, endFrequency = 659, volume = 0.16): vo
   if (context) note(context, frequency, endFrequency, volume, context.currentTime, 0.2);
 }
 
+/** Bunyi pop halus saat kursor diarahkan ke kartu Daftar Isi (storyboard L-02). */
+export function playPop(): void {
+  if (!preferences.effects) return;
+  const context = audioContext();
+  if (context) note(context, 620, 990, 0.07, context.currentTime, 0.08, "sine");
+}
+
 /** Bunyi "ting" untuk jawaban benar. */
 export const playCorrect = () => playTone(659, 880);
 /** Bunyi lembut untuk ajakan mencoba lagi. */

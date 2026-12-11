@@ -257,7 +257,7 @@ export function ChapterTwoPage() {
             return (
               <div className="storybook-spread storybook-opening library-welcome">
                 <div className="storybook-opening-guide">
-                  <OpeningGuide lines={chapterTwo.welcome} index={context.lineIndex} />
+                  <OpeningGuide lines={chapterTwo.welcome} index={context.lineIndex} listen />
                 </div>
                 <figure className="storybook-opening-art">
                   <img src={asset(art("environment", "reading-nook.webp"))} alt="Sudut baca dengan rak buku dan cahaya dari jendela." />
@@ -392,7 +392,7 @@ export function ChapterTwoPage() {
           case 8:
             return (
               <div className="library-layout">
-                <Dialogue lines={[{ speaker: "bijak", text: "Seret kartu sebab ke akibatnya. Kamu juga bisa memilih sebab, lalu ketuk akibat yang cocok." }]} aboveFrame active={context.active} />
+                <Dialogue lines={[{ speaker: "bijak", text: "Seret kartu sebab ke akibatnya, atau pilih sebab lalu ketuk akibatnya. Setiap pasangan yang cocok menjadi kalimat dengan kata karena, sehingga, atau akibatnya." }]} aboveFrame active={context.active} />
                 <div className="library-board storybook-activity" style={{ "--pair-art": cssUrl(art("minigame", "pairs.webp")) } as CSSProperties}>
                   <div className="library-pairs" onPointerMove={dragMove} onPointerUp={(event) => dragEnd(event, true)} onPointerCancel={(event) => dragEnd(event, false)}>
                     <div role="group" aria-label="Sebab">
@@ -447,6 +447,22 @@ export function ChapterTwoPage() {
                       <p className="library-hint" role="status">{pairHint}</p>
                     </div>
                   </div>
+                  {Object.keys(state.pairs).length ? (
+                    <div className="pair-sentences">
+                      <strong>Kalimat sebab-akibat yang kamu susun:</strong>
+                      <ol>
+                        {pairKeys.filter((key) => state.pairs[key]).map((key) => {
+                          const pairItem = chapterTwo.pairs[key];
+                          const [before, after] = pairItem.sentence.split(pairItem.connector);
+                          return (
+                            <li key={key}>
+                              {before}<mark>{pairItem.connector}</mark>{after}
+                            </li>
+                          );
+                        })}
+                      </ol>
+                    </div>
+                  ) : null}
                 </div>
               </div>
             );

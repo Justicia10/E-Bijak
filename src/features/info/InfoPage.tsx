@@ -40,7 +40,7 @@ export function InfoPage() {
             <h1 id="info-title">Petunjuk &amp; Informasi</h1>
           </div>
           <Link className="guide-button quiz-map-link" to="/petualangan" onClick={back}>
-            ‹ Peta
+            ‹ Beranda
           </Link>
         </header>
         <div className="info-tabs" role="tablist" aria-label="Bagian informasi">
@@ -64,7 +64,7 @@ export function InfoPage() {
         <div className="info-body" id="info-panel" role="tabpanel" aria-labelledby={`tab-${active}`}>
           {active === "petunjuk" ? (
             <>
-              <p>Ikuti petualangan dari Bab 1 sampai Bab 4. Berikut fungsi tombol yang akan kamu temui.</p>
+              <p>Ikuti petualangan dari Bab 1 sampai Bab 4. Berikut fungsi tombol yang akan kamu temui. Kompetensi yang akan kamu capai ada di tab CP, TP, &amp; 4 ITP.</p>
               <ul className="info-guide">
                 {guideItems.map((item) => (
                   <li key={item.title}>
@@ -88,6 +88,7 @@ export function InfoPage() {
                 <div><dt>Pendekatan</dt><dd>{curriculum.approach}</dd></div>
               </dl>
               <h2>Capaian Pembelajaran</h2>
+              <p className="info-chip">{curriculum.cpSource}</p>
               <p>{curriculum.cp}</p>
               <h2>Tujuan Pembelajaran</h2>
               <p>{curriculum.tp}</p>
@@ -100,6 +101,8 @@ export function InfoPage() {
                   </li>
                 ))}
               </ol>
+              <h2>Keterkaitan dengan Buku Kelas V</h2>
+              <p>{curriculum.book}</p>
               <h2>Prinsip Pembelajaran Mendalam</h2>
               <ul className="info-principles">
                 {curriculum.principles.map((item) => (
@@ -133,7 +136,7 @@ export function InfoPage() {
           ) : null}
         </div>
 
-        <Link className="game-button" to="/petualangan" onClick={back}>Kembali ke Peta Petualangan</Link>
+        <Link className="game-button" to="/petualangan" onClick={back}>Kembali ke Beranda</Link>
       </section>
     </main>
   );

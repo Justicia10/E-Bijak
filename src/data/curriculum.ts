@@ -5,12 +5,15 @@ export const curriculum = {
   subject: "Bahasa Indonesia",
   audience: "Peserta Didik SD/MI Kelas V (Fase C)",
   approach: "Deep Learning dengan model Directed Reading Thinking Activity (DRTA)",
+  cpSource: "SK BSKAP 2025 No. 26 — Elemen Membaca dan Memirsa, Fase C",
+  /** Keterkaitan dengan buku siswa Bahasa Indonesia Kelas V. */
+  book: "Materi E-BIJAK berkaitan dengan bab bertema Sayangi Bumi pada buku Bahasa Indonesia Kelas V. Bacaan, infografis, dan latihannya memakai topik memilah sampah.",
   cp: "Membaca kata-kata dengan berbagai pola kombinasi huruf dengan fasih dari bacaan dan/atau tayangan yang dipirsa; dan menganalisis informasi serta nilai-nilai dalam teks sastra dan nonsastra berwujud teks visual dan/atau audiovisual.",
   tp: "Membaca kata-kata dengan berbagai pola kombinasi huruf secara fasih, memahami kosakata memilah sampah, serta menganalisis informasi dan nilai-nilai kepedulian lingkungan dari teks bacaan bertema sayang lingkungan.",
   itp: [
     { text: "Membaca kata-kata dengan berbagai pola kombinasi huruf serta mengenali dan menjelaskan makna kosakata memilah sampah dari bacaan secara fasih dan tepat.", level: "Memahami", chapter: "Bab 1" },
-    { text: "Mengidentifikasi dan menghubungkan informasi penting (tersirat/tersurat) dari teks bacaan bertema sayang lingkungan.", level: "Memahami/Mengaplikasikan", chapter: "Bab 2" },
-    { text: "Menganalisis nilai-nilai dan pesan sikap peduli lingkungan dalam bacaan serta menerapkannya pada situasi nyata di sekitar.", level: "Mengaplikasi", chapter: "Bab 3" },
+    { text: "Mengidentifikasi dan menghubungkan informasi penting (tersirat/tersurat) serta hubungan sebab-akibat dari teks sastra (cerpen) dan nonsastra (infografis) bertema sayangi bumi.", level: "Memahami/Mengaplikasikan", chapter: "Bab 2" },
+    { text: "Menganalisis nilai-nilai dan pesan sikap peduli lingkungan serta keselamatan dalam bacaan lalu menerapkannya pada situasi nyata di sekitar.", level: "Mengaplikasi", chapter: "Bab 3" },
     { text: "Merefleksikan kebiasaan membaca dan sikap peduli lingkungan sehari-hari setelah mempelajari teks bacaan.", level: "Merefleksi", chapter: "Bab 4" },
   ],
   principles: [
@@ -25,9 +28,10 @@ export const guideItems = [
   { icon: "›", title: "Selanjutnya dan Kembali", text: "Tekan Selanjutnya untuk membuka tahap berikutnya dan Kembali untuk melihat tahap sebelumnya." },
   { icon: "▦", title: "Daftar Isi", text: "Daftar Isi muncul setelah kamu masuk. Ketuk kartu bab untuk langsung membuka bab itu. Tombol Daftar Isi di setiap bab membukanya lagi." },
   { icon: "♪", title: "Suara", text: "Tombol suara menyalakan atau mematikan efek suara. Atur musik, suara pemandu, dan animasi di Pengaturan." },
-  { icon: "▶", title: "Dengarkan Bacaan", text: "Bacaan dapat dibacakan dengan kecepatan normal atau pelan. Dengarkan, lalu tirukan." },
+  { icon: "▶", title: "Dengarkan Bacaan", text: "Tombol Dengarkan membacakan bacaan atau petunjuk. Pilih kecepatan normal atau pelan, lalu tirukan." },
   { icon: "?", title: "Glosarium", text: "Kata bergaris bawah bisa diketuk untuk melihat arti, gambar, dan cara membacanya." },
   { icon: "+", title: "Perbesar", text: "Infografis bisa diperbesar dan digeser supaya tulisannya terlihat jelas." },
+  { icon: "🖍", title: "Stabilo Digital", text: "Pilih stabilo biru untuk fakta yang tertulis langsung (tersurat) atau oranye untuk pesan tersembunyi (tersirat), lalu ketuk kalimat buktinya." },
 ];
 
 /** Misi pada Peta Petualangan, yang sekaligus menjadi Daftar Isi Interaktif. */

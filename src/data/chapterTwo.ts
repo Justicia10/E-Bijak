@@ -163,25 +163,27 @@ export const chapterTwo = {
       label: "Informasi Tersurat",
       prompt: "Stabilo biru satu kalimat yang langsung menyebutkan penyebab bau, alasan tong jarang dipakai, atau tong tempat sampah dimasukkan.",
       valid: ["p2b", "p3c", "p5b", "p5c", "p5d"],
-      hint: "Baca paragraf 2, 3, atau 5. Cari kalimat yang memakai kata “karena” atau menyebut tong hijau, kuning, dan merah.",
+      hint: "Lihat lagi Segmen 1 (paragraf 2–3) atau Segmen 2 (paragraf 5). Cari kalimat yang memakai kata “karena” atau menyebut tong hijau, kuning, dan merah.",
     },
     implicit: {
       label: "Informasi Tersirat",
       prompt: "Sari dan Raka teliti menjaga keselamatan dan peduli pada warga sekolah. Stabilo oranye satu kalimat yang menunjukkan sikap itu.",
       valid: ["p4b", "p4c", "p6c"],
-      hint: "Baca paragraf 4 atau 6. Cari tindakan untuk melindungi tangan, atau cara membantu warga sekolah agar tidak salah membuang sampah.",
+      hint: "Lihat lagi Segmen 2 (paragraf 4) atau Segmen 3 (paragraf 6). Cari tindakan untuk melindungi tangan, atau cara membantu warga sekolah agar tidak salah membuang sampah.",
     },
   } as Record<EvidenceKind, { label: string; prompt: string; valid: string[]; hint: string }>,
   // Pasangan kartu sebab-akibat sesuai Lampiran dokumen rancangan.
   pairs: {
-    bau: { cause: "Sisa makanan membusuk di dalam karung tertutup tanpa udara.", effect: "Muncul gas berbau tajam yang mengundang kerumunan lalat.", paragraph: "2", symbol: "≋" },
-    label: { cause: "Label tulisan pada tiga tong warna sudah pudar dan berdebu.", effect: "Murid-murid bingung harus membuang sampah ke tong yang mana.", paragraph: "3", symbol: "?" },
-    b3: { cause: "Baterai bekas dan pecahan lampu dipisahkan ke dalam tong merah.", effect: "Zat kimia berbahaya tidak mencemari tanah di lingkungan sekolah.", paragraph: "5", symbol: "⚠" },
-  } as Record<string, { cause: string; effect: string; paragraph: string; symbol: string }>,
+    // sentence: kalimat majemuk sebab-akibat yang terbentuk setelah kartu dipasangkan (karena, sehingga, akibatnya).
+    bau: { cause: "Sisa makanan membusuk di dalam karung tertutup tanpa udara.", effect: "Muncul gas berbau tajam yang mengundang kerumunan lalat.", paragraph: "2", segment: 1, symbol: "≋", sentence: "Sisa makanan membusuk di dalam karung tertutup tanpa udara, sehingga muncul gas berbau tajam yang mengundang kerumunan lalat.", connector: "sehingga" },
+    label: { cause: "Label tulisan pada tiga tong warna sudah pudar dan berdebu.", effect: "Murid-murid bingung harus membuang sampah ke tong yang mana.", paragraph: "3", segment: 1, symbol: "?", sentence: "Label tulisan pada tiga tong warna sudah pudar dan berdebu, akibatnya murid-murid bingung harus membuang sampah ke tong yang mana.", connector: "akibatnya" },
+    b3: { cause: "Baterai bekas dan pecahan lampu dipisahkan ke dalam tong merah.", effect: "Zat kimia berbahaya tidak mencemari tanah di lingkungan sekolah.", paragraph: "5", segment: 2, symbol: "⚠", sentence: "Zat kimia berbahaya tidak mencemari tanah di lingkungan sekolah karena baterai bekas dan pecahan lampu dipisahkan ke dalam tong merah.", connector: "karena" },
+  } as Record<string, { cause: string; effect: string; paragraph: string; segment: number; symbol: string; sentence: string; connector: string }>,
   welcome: [
     { speaker: "bijak", text: "Halo, Sahabat BIJAK! Selamat datang di perpustakaan petualangan!" },
     { speaker: "bijak", text: "Masih ingat tebakanmu di Bab 1 tentang bau di belakang kantin? Ayo baca cerpen “Misteri Bau di Belakang Kantin” untuk membuktikannya." },
     { speaker: "bijak", text: "Cerpennya ada tiga segmen: Segmen 1, Segmen 2, lalu Segmen 3, kemudian Infografis. Di akhir Segmen 1 dan 2, tulis dulu tebakanmu sebelum menekan Lanjut Segmen." },
+    { speaker: "bijak", text: "Baca cerita Sari dan Raka bagian demi bagian. Perbesar infografisnya, cek tebakanmu tadi, dan tandai kalimat buktinya dengan Stabilo Digital!" },
   ] as { speaker: CharacterId; text: string }[],
 };
 

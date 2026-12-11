@@ -6,7 +6,8 @@ import { EffectsButton, MusicButton, SettingList, SettingsIcon } from "../../com
 import { missionPath, missions } from "../../data/curriculum";
 import { usePreferences } from "../../hooks/usePreferences";
 import { asset, cssUrl } from "../../lib/asset";
-import { leaveScene, motionEnabled, playTone } from "../../lib/scene";
+import { leaveScene, motionEnabled, playPop, playTone } from "../../lib/scene";
+import { ListenButton } from "../../components/ListenButton";
 import { missionStatus, useSession } from "../../state/SessionContext";
 
 // L-02 Beranda & Daftar Isi Interaktif, berupa Peta Petualangan.
@@ -181,7 +182,7 @@ export function MapPage() {
           <div className="player">
             <span className="avatar" aria-hidden="true" />
             <div>
-              <strong>{name}</strong>
+              <strong>Halo, {name}!</strong>
               <small>{student?.kelas ? `Kelas ${student.kelas}` : "Penjelajah sekolah"}</small>
             </div>
           </div>
@@ -283,7 +284,7 @@ export function MapPage() {
             <span aria-hidden="true">▦</span> Daftar Isi
           </button>
           <Link className="guide-button" to="/info/petunjuk" onClick={go("/info/petunjuk")}>Petunjuk</Link>
-          <Link className="guide-button" to="/info/cp-tp" onClick={go("/info/cp-tp")}>CP &amp; TP</Link>
+          <Link className="guide-button" to="/info/cp-tp" onClick={go("/info/cp-tp")}>CP, TP, &amp; ITP</Link>
           <Link className="guide-button" to="/info/profil" onClick={go("/info/profil")}>Profil</Link>
           <Link className="game-button map-start" to={missionPath(recommended.slug)} onClick={go(missionPath(recommended.slug))}>
             {completed === 0 ? "Mulai dari Bab 1" : `Lanjut ke ${recommended.chapter}`} <span aria-hidden="true">›</span>
@@ -294,10 +295,13 @@ export function MapPage() {
       <GameDialog open={tocOpen} onClose={() => setTocOpen(false)} className="game-dialog toc-dialog" labelledBy="toc-title" describedBy="toc-intro">
         <header className="toc-head">
           <p className="toc-mission">Petualangan Membaca: Misteri Bau di Belakang Kantin</p>
-          <h2 id="toc-title">Daftar Isi</h2>
-          <p id="toc-intro">
-            Halo, {name}! Pilih bab yang ingin kamu pelajari, atau mulai dari Bab 1 untuk mengikuti petualangan secara berurutan.
-          </p>
+          <h2 id="toc-title">Daftar Isi Interaktif</h2>
+          <div className="toc-intro-row">
+            <p id="toc-intro">
+              Halo, {name}! Pilih bab yang ingin kamu pelajari, atau klik <strong>Mulai dari Bab 1</strong> untuk mengikuti petualangan secara berurutan!
+            </p>
+            <ListenButton text="Ini adalah Beranda dan Daftar Isi petualanganmu di E-BIJAK. Mulai dari Bab 1 untuk menebak misteri, atau lompat ke bab tertentu lewat kartu Daftar Isi." />
+          </div>
         </header>
         <ol className="toc-grid">
           {missions.map((mission) => {
@@ -310,6 +314,10 @@ export function MapPage() {
                   data-status={done ? "done" : started[mission.slug] ? "started" : "new"}
                   to={missionPath(mission.slug)}
                   onClick={go(missionPath(mission.slug))}
+                  onPointerEnter={(event) => {
+                    // Storyboard L-02: suara pop halus saat kursor diarahkan ke kartu Daftar Isi.
+                    if (event.pointerType === "mouse") playPop();
+                  }}
                 >
                   <span className="toc-icon" aria-hidden="true">{mission.icon}</span>
                   <span className="toc-text">

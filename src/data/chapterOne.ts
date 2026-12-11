@@ -120,7 +120,7 @@ export const chapterOne = {
   dialogue: {
     opening: [
       { speaker: "bijak", expression: "happy", text: "Halo, Sahabat BIJAK! Ada misteri di SD Harapan: bau menyengat muncul di belakang kantin, padahal besok ada kunjungan wali murid!" },
-      { speaker: "bijak", expression: "pointing", text: "Tonton video “Misteri Bau di Belakang Kantin” bersama Sari dan Raka. Perhatikan setiap petunjuk yang kamu lihat." },
+      { speaker: "bijak", expression: "pointing", text: "Simak video Misteri Bau di Belakang Kantin! Jawab pertanyaan jeda, lalu tulis tebakanmu sebelum membaca ceritanya di Bab 2." },
       { speaker: "bijak", expression: "thinking", text: "Video akan berhenti sebentar untuk menanyakan tebakanmu. Simpan dugaanmu agar nanti bisa kamu buktikan di Bab 2." },
     ],
     poster: [
