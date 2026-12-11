@@ -68,8 +68,18 @@ function ActionCase({ scenario, result, onChoose, onReason }: CaseProps) {
     setStatus(error ?? "Alasan tersimpan.");
   }
 
+  // Setelah aksi terbaik dipilih: dampaknya pindah ke halaman kiri, halaman kanan dipakai untuk alasan.
+  const feedbackBox = chosen ? (
+    <p className="action-feedback" data-impact={chosen.impact} role="status">
+      <strong>{chosen.impact === "clean" ? "✓ Dampak baik" : "✗ Dampak buruk"}</strong> {chosen.explanation}
+      {chosen.value ? <em className="action-value">{chosen.value}</em> : null}
+    </p>
+  ) : (
+    <p className="action-feedback" role="status">Pilih satu aksi untuk melihat dampaknya.</p>
+  );
+
   return (
-    <Book className="action-case">
+    <Book className={`action-case${solved ? " is-solved" : ""}`}>
       <div className="action-page action-situation">
         <p className="info-chip">{scenario.place}</p>
         <figure
@@ -100,7 +110,30 @@ function ActionCase({ scenario, result, onChoose, onReason }: CaseProps) {
           ) : null}
         </figure>
         <p className="action-text">{scenario.situation}</p>
-        {result?.solved ? (
+        {solved ? feedbackBox : null}
+      </div>
+
+      <div className="action-page action-choices">
+        <fieldset className="action-options">
+          <legend>{scenario.question}</legend>
+          {(solved && chosen ? [chosen] : scenario.actions).map((action) => (
+            <button
+              key={action.id}
+              type="button"
+              className="action-option"
+              aria-pressed={chosen?.id === action.id}
+              data-impact={chosen?.id === action.id ? action.impact : undefined}
+              onClick={() => {
+                onChoose(action.id);
+                setPlay((value) => value + 1);
+              }}
+            >
+              {action.label}
+            </button>
+          ))}
+        </fieldset>
+        {solved ? null : feedbackBox}
+        {solved ? (
           <form className="action-reason" onSubmit={submit} ref={reasonRef}>
             <details className="action-evidence">
               <summary>Lihat bukti dari bacaan Bab 2</summary>
@@ -139,36 +172,7 @@ function ActionCase({ scenario, result, onChoose, onReason }: CaseProps) {
             </div>
           </form>
         ) : null}
-      </div>
 
-      <div className="action-page action-choices">
-        <fieldset className="action-options">
-          <legend>{scenario.question}</legend>
-          {scenario.actions.map((action) => (
-            <button
-              key={action.id}
-              type="button"
-              className="action-option"
-              aria-pressed={chosen?.id === action.id}
-              data-impact={chosen?.id === action.id ? action.impact : undefined}
-              onClick={() => {
-                onChoose(action.id);
-                setPlay((value) => value + 1);
-              }}
-            >
-              {action.label}
-            </button>
-          ))}
-        </fieldset>
-
-        {chosen ? (
-          <p className="action-feedback" data-impact={chosen.impact} role="status">
-            <strong>{chosen.impact === "clean" ? "✓ Dampak baik" : "✗ Dampak buruk"}</strong> {chosen.explanation}
-            {chosen.value ? <em className="action-value">{chosen.value}</em> : null}
-          </p>
-        ) : (
-          <p className="action-feedback" role="status">Pilih satu aksi untuk melihat dampaknya.</p>
-        )}
 
       </div>
     </Book>

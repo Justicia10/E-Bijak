@@ -44,9 +44,9 @@ function forwardError(scene: number, state: ChapterTwoState, prediction: string 
   // Tahap: 1 sambutan, 2-4 Segmen 1-3, 5 infografis, 6 cek tebakan, 7 stabilo, 8 sebab-akibat, 9 ringkasan.
   switch (scene) {
     case 3:
-      return state.checkpoints[1] ? null : "Simpan tebakan untuk Segmen 1 dulu.";
+      return state.checkpoints[1] ? null : "Baca Segmen 1 sampai halaman terakhir, lalu tulis dan simpan tebakanmu di kotak Jeda Prediksi.";
     case 4:
-      return state.checkpoints[2] ? null : "Simpan tebakan untuk Segmen 2 dulu.";
+      return state.checkpoints[2] ? null : "Baca Segmen 2 sampai halaman terakhir, lalu tulis dan simpan tebakanmu di kotak Jeda Prediksi.";
     case 5:
       return state.readingComplete ? null : "Selesaikan bacaan dulu.";
     case 6:

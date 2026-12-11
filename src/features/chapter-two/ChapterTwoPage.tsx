@@ -23,6 +23,7 @@ import {
 import { useSession } from "../../state/SessionContext";
 import type { ChapterTwoState, Verification } from "../../state/types";
 import type { DialogueLine } from "../../types";
+import { HighlightBook } from "./HighlightBook";
 import { Paragraphs, StoryPage } from "./StoryPage";
 
 const art = (folder: string, file: string) => `assets/chapter-2/${folder}/${file}`;
@@ -102,6 +103,7 @@ export function ChapterTwoPage() {
   const [pairHint, setPairHint] = useState("");
   const [effectFeedback, setEffectFeedback] = useState<Record<string, string>>({});
   const [viewerOpen, setViewerOpen] = useState(false);
+  const [rereadOpen, setRereadOpen] = useState(false);
   const [zoom, setZoom] = useState(1);
   const [verifyDraft, setVerifyDraft] = useState<Verification>(state.verification ?? { status: "confirmed", explanation: "" });
   const [verifyChosen, setVerifyChosen] = useState(Boolean(state.verification));
@@ -270,7 +272,7 @@ export function ChapterTwoPage() {
             const number = scene - 1;
             return (
               <div className="library-layout">
-                <Dialogue lines={[{ speaker: "bijak", text: number < chapterTwo.segmentCount ? "Baca pelan-pelan. Tulis tebakanmu di akhir segmen, lalu tekan Lanjut Segmen." : "Ini segmen terakhir. Baca sampai habis, lalu lanjut ke infografis." }]} aboveFrame active={context.active} />
+                <Dialogue lines={[{ speaker: "bijak", text: number < chapterTwo.segmentCount ? "Baca pelan-pelan sampai halaman terakhir (tekan Balik halaman bila ada). Lalu tulis tebakanmu di kotak Jeda Prediksi dan tekan Lanjut Segmen." : "Ini segmen terakhir. Baca sampai cerita habis (tekan Balik halaman bila ada), lalu lanjut ke infografis." }]} aboveFrame active={context.active} />
                 <div className="library-book-stack">
                   <SegmentSteps current={number} />
                   <StoryPage
@@ -320,10 +322,9 @@ export function ChapterTwoPage() {
                         <Link className="chapter-button small" to="/petualangan/misi/amati-prediksi">Kembali ke Bab 1</Link>
                       </div>
                     )}
-                    <details className="library-evidence-reading">
-                      <summary>Lihat kembali bukti dari cerita</summary>
-                      <div><Paragraphs segments={segmentsRead} /></div>
-                    </details>
+                    <button className="chapter-button small library-reread-open" type="button" aria-haspopup="dialog" onClick={() => { playTone(); setRereadOpen(true); }}>
+                      Baca Ulang Cerita
+                    </button>
                   </div>
                   {prediction ? (
                     <form onSubmit={submitProof}>
@@ -373,20 +374,11 @@ export function ChapterTwoPage() {
                       {chapterTwo.evidence[kind].label}
                     </button>
                   ))}
-                  <p>Tersurat ditulis langsung. Tersirat disimpulkan dari petunjuk di dalam bacaan.</p>
-                  <p>Ketuk kalimat dengan stabilo yang dipilih. Ketuk lagi dengan stabilo yang sama untuk menghapus.</p>
+                  <p className="library-prompt" data-kind={marker}>{chapterTwo.evidence[marker].prompt}</p>
+                  <p className="library-tools-tip">Tersurat: ditulis langsung. Tersirat: disimpulkan dari petunjuk. Ketuk kalimat lagi untuk menghapus.</p>
+                  <p className="library-hint" role="status">{evidenceHint}</p>
                 </div>
-                <div className="library-board library-book storybook-activity library-spread">
-                  <div className="library-page">
-                    <h3 className="chapter-visually-hidden">{chapterTwo.readingTitle}</h3>
-                    <p className="library-prompt">{chapterTwo.evidence[marker].prompt}</p>
-                    <p className="library-hint" role="status">{evidenceHint}</p>
-                  </div>
-                  <div className="library-passage library-highlight-passage" tabIndex={0} aria-label="Bacaan untuk ditandai">
-                    <Paragraphs segments={segmentsRead} interactive marks={marks} feedback={sentenceFeedback} onSentence={(id) => applyMarker(id)} />
-                  </div>
-                  <p className="library-scroll-hint" aria-hidden="true">Gulir ke bawah untuk membaca semua kalimat ↓</p>
-                </div>
+                <HighlightBook segments={segmentsRead} marks={marks} feedback={sentenceFeedback} onSentence={(id) => applyMarker(id)} />
               </div>
             );
           case 8:
@@ -542,6 +534,17 @@ export function ChapterTwoPage() {
             <img src={asset(art("infographic", "sorting.webp"))} alt="Contoh sampah organik, anorganik, dan B3" draggable={false} />
             <InfographicLabels full />
           </div>
+        </div>
+      </GameDialog>
+
+      <GameDialog open={rereadOpen} onClose={() => setRereadOpen(false)} className="game-dialog chapter-dialog library-reread" labelledBy="library-reread-title">
+        <header className="library-reread-head">
+          <h2 id="library-reread-title" tabIndex={-1}>{chapterTwo.readingTitle}</h2>
+          <form method="dialog"><button className="chapter-button small primary">Tutup</button></form>
+        </header>
+        <p className="library-reread-tip">Cari kalimat yang membuktikan tebakanmu, lalu tutup untuk memilih Tepat atau Perlu Diperbaiki.</p>
+        <div className="library-reread-text">
+          <Paragraphs segments={segmentsRead} />
         </div>
       </GameDialog>
 
